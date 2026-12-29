@@ -9,6 +9,7 @@ import Analytics from './pages/Analytics'
 import Automazioni from './pages/Automazioni'
 import Dashboard from './pages/Dashboard'
 import Impostazioni from './pages/Impostazioni'
+import Lead from './pages/Lead'
 import Login from './pages/Login'
 import Pipeline from './pages/Pipeline'
 import Scheda from './pages/Scheda'
@@ -48,13 +49,17 @@ export default function App() {
     <div className="shell">
       <nav className="side">
         <div className="brand">Deal CRM</div>
-        <div className="brand-sub">Sanità privata · M&A</div>
+        <div className="brand-sub">Sanità privata</div>
+        <div className="navsec">M&A</div>
         <NavLink to="/" end>Dashboard</NavLink>
         <NavLink to="/pipeline">Pipeline</NavLink>
         <NavLink to="/strutture">Strutture</NavLink>
         <NavLink to="/agenda">Agenda e richiami{myOverdue > 0 && <span className="pill">{myOverdue}</span>}</NavLink>
         <NavLink to="/automazioni">Automazioni</NavLink>
         <NavLink to="/analytics">Analytics</NavLink>
+        <div className="navsec">B2C</div>
+        <NavLink to="/lead">Lead pazienti</NavLink>
+        <div className="navsec">Sistema</div>
         <NavLink to="/impostazioni">Impostazioni</NavLink>
         <div className="foot">
           <b>{profile.full_name || profile.email}</b>
@@ -73,6 +78,7 @@ export default function App() {
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/automazioni" element={<Automazioni />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/lead" element={<Lead />} />
             <Route path="/impostazioni" element={<Impostazioni />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

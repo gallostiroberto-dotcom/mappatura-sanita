@@ -29,9 +29,12 @@ export const authLinkError = fragment?.error
   ? 'Il link non è più valido o è già stato utilizzato. Richiederne uno nuovo.'
   : null
 
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY as string
+
 export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL as string,
-  import.meta.env.VITE_SUPABASE_KEY as string,
+  SUPABASE_URL,
+  SUPABASE_KEY,
   { auth: { detectSessionInUrl: false } },
 )
 

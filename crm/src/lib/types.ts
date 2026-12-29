@@ -93,6 +93,53 @@ export interface Contact { id: string; company_id: string; nome: string; ruolo: 
 export interface Rule { id: string; name: string; trigger_stage: string; task_title: string; due_in_days: number; active: boolean }
 export interface StageChange { id: number; company_id: string; from_stage: string | null; to_stage: string; changed_by: string | null; changed_at: string }
 
+export const LEAD_STATI = ['Nuovo', 'Da richiamare', 'Contattato', 'Prenotato', 'Non interessato', 'Non raggiungibile'] as const
+export type LeadStato = (typeof LEAD_STATI)[number]
+export const LEAD_SOURCES: Record<string, string> = { meta: 'Meta', google: 'Google Ads', web: 'Sito web', n8n: 'n8n', telefono: 'Telefono', manuale: 'Manuale', altro: 'Altro' }
+
+export interface Lead {
+  id: string
+  nome: string | null
+  cognome: string | null
+  telefono: string | null
+  email: string | null
+  sede: string | null
+  prestazione: string | null
+  messaggio: string | null
+  source: string
+  campagna: string | null
+  form: string | null
+  stato: LeadStato
+  owner_id: string | null
+  next_call_at: string | null
+  note: string | null
+  consenso_privacy: boolean
+  consenso_marketing: boolean
+  first_contact_at: string | null
+  created_at: string
+  azienda_id: string | null
+  progetto_id: string | null
+}
+
+export interface Azienda { id: string; nome: string }
+export interface Progetto { id: string; azienda_id: string; nome: string; attivo: boolean }
+
+export interface LeadCall {
+  id: string
+  lead_id: string
+  direction: 'in' | 'out'
+  started_at: string
+  duration_sec: number | null
+  esito: string | null
+  recording_url: string | null
+  provider: string | null
+  agente: string | null
+  note: string | null
+  author_id: string | null
+}
+
+export interface IntegrationKey { id: string; label: string; source: string; sede: string | null; progetto_id: string | null; key_prefix: string; active: boolean; created_at: string; last_used_at: string | null }
+
 export const DOCS = [
   ['nda', 'NDA'], ['im', 'Info memorandum'], ['bp', 'Business plan'], ['loi', 'LOI'], ['dd', 'Due diligence'], ['spa', 'SPA'],
 ] as const

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import AziendeB2C from '../components/AziendeB2C'
+import Integrazioni from '../components/Integrazioni'
 import PasswordForm from '../components/PasswordForm'
 import { Head } from '../components/ui'
 import { num } from '../lib/format'
@@ -16,6 +18,7 @@ export default function Impostazioni() {
   const s = useStore()
   const [msg, setMsg] = useState<{ err: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [b2cVersion, setB2cVersion] = useState(0)
   const [legacy, setLegacy] = useState('')
 
   async function setRole(id: string, role: Role) {
@@ -124,6 +127,8 @@ export default function Impostazioni() {
         <p className="muted" style={{ marginTop: -6 }}>Account {s.profile?.email}</p>
         <PasswordForm />
       </div>
+      {s.isAdmin && <AziendeB2C onChange={() => setB2cVersion(v => v + 1)} />}
+      {s.isAdmin && <Integrazioni refresh={b2cVersion} />}
       {s.isAdmin && (
         <div className="grid g2">
           <div className="card">
