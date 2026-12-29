@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PasswordForm from '../components/PasswordForm'
 import { Head } from '../components/ui'
 import { num } from '../lib/format'
 import { useStore } from '../lib/store'
@@ -117,6 +118,11 @@ export default function Impostazioni() {
                 : ROLES.find(r => r[0] === p.role)?.[1]}{p.role === 'pending' && <span className="badge warn" style={{ marginLeft: 8 }}>Da abilitare</span>}</td>
             </tr>))}</tbody>
         </table>
+      </div>
+      <div className="card" style={{ maxWidth: 460, marginBottom: 20 }}>
+        <h2>Cambia la password</h2>
+        <p className="muted" style={{ marginTop: -6 }}>Account {s.profile?.email}</p>
+        <PasswordForm />
       </div>
       {s.isAdmin && (
         <div className="grid g2">

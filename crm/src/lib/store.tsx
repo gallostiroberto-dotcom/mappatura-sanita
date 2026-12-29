@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { fetchAll, supabase } from './supabase'
+import { arrivedFromRecovery, fetchAll, linkSession, supabase } from './supabase'
 import type { Activity, ActivityType, Deal, Profile, Row, Rule, Stage, StageChange, Task } from './types'
 
 const ROW_COLS =
@@ -14,6 +14,9 @@ interface Store {
   profile: Profile | null
   booting: boolean
   loading: boolean
+  /** Vero dopo l'arrivo dal link di recupero, finché non viene impostata la nuova password. */
+  recovery: boolean
+  endRecovery: () => void
   error: string | null
   profiles: Profile[]
   stages: Stage[]
@@ -51,6 +54,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [booting, setBooting] = useState(true)
   const [loading, setLoading] = useState(false)
+  const [recovery, setRecovery] = useState(arrivedFromRecovery)
   const [error, setError] = useState<string | null>(null)
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [stages, setStages] = useState<Stage[]>([])
@@ -61,7 +65,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [rules, setRules] = useState<Rule[]>([])
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); if (!data.session) setBooting(false) })
+    void linkSession.then(() => supabase.auth.getSession()).then(({ data }) => { setSession(data.session); if (!data.session) setBooting(false) })
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -162,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const role = profile?.role
   const value: Store = {
-    session, profile, booting, loading, error, profiles, stages, rows, tasks, activities, history, rules,
+    session, profile, booting, loading, recovery, endRecovery: () => setRecovery(false), error, profiles, stages, rows, tasks, activities, history, rules,
     canWrite: role === 'admin' || role === 'member', isAdmin: role === 'admin',
     stageMap, rowMap, userName, reload, refreshTasks, updateDeal, addActivity, addTask, setTaskDone, removeTask,
     setRules, setStages, setProfiles,
