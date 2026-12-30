@@ -158,11 +158,17 @@ async function manuale(req: Request, body: Obj) {
   const { data: u } = await me.auth.getUser(auth.replace(/^Bearer\s+/i, ''))
   if (!u?.user) return json(401, { error: 'Accesso non valido.' })
   const { data: prof } = await db.from('profiles').select('role').eq('id', u.user.id).maybeSingle()
-  if (!prof || !['admin', 'member'].includes(prof.role)) return json(403, { error: 'Il tuo profilo non può inviare messaggi.' })
   // il lead si legge con i permessi dell'utente: fuori dalle sue aziende non esiste
   const { data: visibile } = await me.from('leads').select('id').eq('id', str(body.lead_id, 40) ?? '').maybeSingle()
   if (!visibile) return json(404, { error: 'Lead non trovato.' })
-  const { data: lead } = await db.from('leads').select(LEAD_COLS).eq('id', visibile.id).single()
+  const { data: lead } = await db.from('leads').select(`${LEAD_COLS},azienda_id`).eq('id', visibile.id).single()
+  // scrivono amministratore, manager, capo squadra e operatore dell'azienda del lead; non chi è in sola lettura
+  let puo = prof?.role === 'admin'
+  if (!puo && prof && ['member', 'b2c'].includes(prof.role) && lead?.azienda_id) {
+    const { data: m } = await db.from('b2c_membri').select('ruolo').eq('azienda_id', lead.azienda_id).eq('user_id', u.user.id).maybeSingle()
+    puo = !!m && ['manager', 'capo', 'operatore'].includes(m.ruolo)
+  }
+  if (!puo) return json(403, { error: 'Il tuo ruolo non può inviare messaggi.' })
   let err: string | null
   if (body.template_id) {
     const { data: t } = await db.from('b2c_template').select('id,nome_meta,lingua,stato,corpo').eq('id', str(body.template_id, 40) ?? '').eq('progetto_id', lead!.progetto_id).maybeSingle()

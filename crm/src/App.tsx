@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { todayISO } from './lib/format'
+import { useRuolo } from './lib/b2c'
 import { useStore } from './lib/store'
 import { supabase } from './lib/supabase'
 import PasswordForm from './components/PasswordForm'
@@ -49,6 +50,7 @@ export default function App() {
   const leave = () => { sessionStorage.removeItem(CTX_KEY); setCtx(null) }
   const signOut = () => { sessionStorage.removeItem(CTX_KEY); setCtx(null); void supabase.auth.signOut() }
   const { session, profile, booting, error, tasks, reload, recovery, endRecovery } = useStore()
+  const ruolo = useRuolo()
   const myOverdue = useMemo(() => {
     const today = todayISO()
     return tasks.filter(t => !t.done_at && t.due_date <= today && t.assignee_id === profile?.id).length
@@ -96,15 +98,19 @@ export default function App() {
             <NavLink to="/calendario">Calendario</NavLink>
             <div className="navsec">Anagrafiche</div>
             <NavLink to="/contatti">Contatti</NavLink>
-            <div className="navsec">Analisi</div>
-            <NavLink to="/vinti">Vinti</NavLink>
-            <NavLink to="/pagamenti">Pagamenti</NavLink>
-            <NavLink to="/pipeline-squadre">Pipeline squadre</NavLink>
-            <NavLink to="/stats">Stats</NavLink>
-            <NavLink to="/tempi">Tempi conversione</NavLink>
-            <NavLink to="/operatori">Operatori</NavLink>
+            {ruolo.analisi && (
+              <>
+                <div className="navsec">Analisi</div>
+                <NavLink to="/vinti">Vinti</NavLink>
+                <NavLink to="/pagamenti">Pagamenti</NavLink>
+                <NavLink to="/pipeline-squadre">Pipeline squadre</NavLink>
+                <NavLink to="/stats">Stats</NavLink>
+                <NavLink to="/tempi">Tempi conversione</NavLink>
+                <NavLink to="/operatori">Operatori</NavLink>
+              </>
+            )}
             <div className="navsec">Sistema</div>
-            <NavLink to="/automatismi">Automatismi</NavLink>
+            {ruolo.gestisce && <NavLink to="/automatismi">Automatismi</NavLink>}
             <NavLink to="/template">Template</NavLink>
             <NavLink to="/prodotti">Prodotti</NavLink>
             <NavLink to="/medici">Medici</NavLink>
@@ -123,7 +129,7 @@ export default function App() {
         <NavLink to="/impostazioni">Impostazioni</NavLink>
         <div className="foot">
           <b>{profile.full_name || profile.email}</b>
-          {profile.role === 'admin' ? 'Amministratore' : profile.role === 'member' ? 'Operativo' : 'Sola lettura'}
+          <span data-testid="ruolo">{b2c ? ruolo.nome : profile.role === 'admin' ? 'Amministratore' : profile.role === 'member' ? 'Operativo' : 'Sola lettura'}</span>
           <div><button onClick={signOut}>Esci</button></div>
         </div>
       </nav>
@@ -133,17 +139,17 @@ export default function App() {
           <Routes>
             <Route path="/home" element={<B2CHome />} />
             <Route path="/chat" element={<B2CChat />} />
-            <Route path="/automatismi" element={<B2CAutomatismi />} />
-            <Route path="/pipeline-squadre" element={<B2CPipelineSquadre />} />
-            <Route path="/tempi" element={<B2CTempi />} />
-            <Route path="/operatori" element={<B2COperatori />} />
+            {ruolo.gestisce && <Route path="/automatismi" element={<B2CAutomatismi />} />}
+            {ruolo.analisi && <Route path="/pipeline-squadre" element={<B2CPipelineSquadre />} />}
+            {ruolo.analisi && <Route path="/tempi" element={<B2CTempi />} />}
+            {ruolo.analisi && <Route path="/operatori" element={<B2COperatori />} />}
             <Route path="/lead" element={<Lead key={`${ctx.azienda}|${ctx.progetto}`} />} />
             <Route path="/chiamate" element={<B2CChiamate />} />
             <Route path="/contatti" element={<B2CContatti />} />
-            <Route path="/vinti" element={<B2CVinti />} />
-            <Route path="/stats" element={<B2CStats />} />
+            {ruolo.analisi && <Route path="/vinti" element={<B2CVinti />} />}
+            {ruolo.analisi && <Route path="/stats" element={<B2CStats />} />}
             <Route path="/calendario" element={<B2CCalendario />} />
-            <Route path="/pagamenti" element={<B2CPagamenti />} />
+            {ruolo.analisi && <Route path="/pagamenti" element={<B2CPagamenti />} />}
             <Route path="/template" element={<B2CTemplate />} />
             <Route path="/prodotti" element={<B2CProdotti />} />
             <Route path="/medici" element={<B2CMedici />} />

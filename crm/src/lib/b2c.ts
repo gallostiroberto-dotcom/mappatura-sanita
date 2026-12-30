@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useStore } from './store'
 import { fetchAll, supabase } from './supabase'
 import type { Lead, LeadCall, LeadStage } from './types'
 
@@ -119,4 +120,39 @@ export function useOperatori() {
     return (v: string | null | undefined) => (v?.trim() ? m.get(v.trim().toLowerCase()) ?? v.trim() : 'Non assegnato')
   }, [d.rows])
   return { operatori: d.rows, nomeDi }
+}
+
+export type RuoloB2C = 'admin' | 'manager' | 'capo' | 'operatore' | 'lettura'
+export const RUOLI_B2C: [Exclude<RuoloB2C, 'admin'>, string][] = [['manager', 'Manager'], ['capo', 'Capo squadra'], ['operatore', 'Operatore'], ['lettura', 'Solo lettura']]
+const RUOLO_NOME: Record<RuoloB2C, string> = { admin: 'Amministratore', manager: 'Manager', capo: 'Capo squadra', operatore: 'Operatore', lettura: 'Solo lettura' }
+const isRuolo = (v: string): v is RuoloB2C => v in RUOLO_NOME
+// senza un'azienda scelta vale il ruolo più restrittivo tra quelli assegnati
+const PRUDENZA: RuoloB2C[] = ['operatore', 'lettura', 'capo', 'manager']
+
+/** Ruolo dell'utente nell'azienda del contesto e ciò che gli è consentito. Le stesse regole sono applicate dal database. */
+export function useRuolo() {
+  const { profile } = useStore()
+  const [sel] = useState(readSel)
+  const [miei, setMiei] = useState<{ azienda_id: string; ruolo: string }[]>([])
+  const uid = profile?.id, generale = profile?.role
+  useEffect(() => {
+    if (!uid || generale === 'admin') return
+    let live = true
+    void supabase.from('b2c_membri').select('azienda_id,ruolo').eq('user_id', uid).then(r => { if (live) setMiei(r.data ?? []) })
+    return () => { live = false }
+  }, [uid, generale])
+  return useMemo(() => {
+    let ruolo: RuoloB2C | null = null
+    if (generale === 'admin') ruolo = 'admin'
+    else if (generale === 'member' || generale === 'viewer' || generale === 'b2c') {
+      const validi = miei.filter(m => !sel.azienda || m.azienda_id === sel.azienda).map(m => m.ruolo).filter(isRuolo)
+      ruolo = generale === 'viewer' ? (validi.length ? 'lettura' : null) : PRUDENZA.find(r => validi.includes(r)) ?? null
+    }
+    return {
+      ruolo, nome: ruolo ? RUOLO_NOME[ruolo] : 'Nessun ruolo',
+      scrive: ruolo === 'admin' || ruolo === 'manager' || ruolo === 'capo' || ruolo === 'operatore',
+      gestisce: ruolo === 'admin' || ruolo === 'manager',
+      analisi: ruolo !== null && ruolo !== 'operatore',
+    }
+  }, [generale, miei, sel])
 }

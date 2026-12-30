@@ -3,6 +3,7 @@ import ImportLead from '../components/ImportLead'
 import StageEditor from '../components/StageEditor'
 import { Bars, Head, Kpi } from '../components/ui'
 import { csvDownload, dateIT, daysSince, num, todayISO } from '../lib/format'
+import { useRuolo } from '../lib/b2c'
 import { useStore } from '../lib/store'
 import { fetchAll, supabase } from '../lib/supabase'
 import { LEAD_SOURCES, type Azienda, type Lead, type LeadCall, type LeadStage, type Progetto, type StageEvent } from '../lib/types'
@@ -23,7 +24,10 @@ function since(periodo: string): number {
 }
 
 export default function LeadPage() {
-  const s = useStore()
+  const store = useStore()
+  const { scrive } = useRuolo()
+  // nel B2C i permessi di scrittura seguono il ruolo assegnato nell'azienda
+  const s = useMemo(() => ({ ...store, canWrite: scrive }), [store, scrive])
   const [leads, setLeads] = useState<Lead[]>([])
   const [calls, setCalls] = useState<LeadCall[]>([])
   const [aziende, setAziende] = useState<Azienda[]>([])

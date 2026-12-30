@@ -22,7 +22,7 @@ function readAuthFragment() {
 const fragment = readAuthFragment()
 
 /** Vero quando l'utente arriva dal link di recupero: l'app chiede subito la nuova password. */
-export const arrivedFromRecovery = fragment?.type === 'recovery' && !!fragment.access_token
+export const arrivedFromRecovery = (fragment?.type === 'recovery' || fragment?.type === 'invite') && !!fragment.access_token
 
 /** Errore riportato dal link email (per esempio link scaduto o già usato). */
 export const authLinkError = fragment?.error

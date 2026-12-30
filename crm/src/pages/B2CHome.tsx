@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bars, Head, Kpi } from '../components/ui'
 import { num } from '../lib/format'
-import { APP_COLS, PAG_COLS, answered, dayKey, euro, ms, pct, useB2C, useRows, type Appuntamento, type Pagamento } from '../lib/b2c'
+import { APP_COLS, PAG_COLS, answered, dayKey, euro, ms, pct, useB2C, useRows, useRuolo, type Appuntamento, type Pagamento } from '../lib/b2c'
 
 const hm = (iso: string) => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
 const STATI: Record<string, [string, string]> = { scheduled: ['Da confermare', 'warn'], confirmed: ['Confermato', 'ok'], completed: ['Svolto', ''], cancelled: ['Annullato', 'late'], no_show: ['Non presentato', 'late'] }
 
 export default function B2CHome() {
   const d = useB2C()
+  const { analisi } = useRuolo()
   const app = useRows<Appuntamento>('b2c_appuntamenti', APP_COLS, 'inizio')
   const pag = useRows<Pagamento>('b2c_pagamenti', PAG_COLS, 'data_firma', false)
   const [now] = useState(() => Date.now())
@@ -36,7 +37,7 @@ export default function B2CHome() {
         <Kpi label="Appuntamenti oggi" value={num(oggi.length)} sub={`${num(daConfermare)} futuri da confermare`} />
         <Kpi label="Chiamate oggi" value={num(chiamateOggi.length)} sub={`${num(chiamateOggi.filter(c => answered(c.esito, c.duration_sec)).length)} con risposta`} />
         <Kpi label="Vinti" value={num(won)} sub={`Conversione ${pct(won, d.leads.length)}`} />
-        <Kpi label="Da incassare" value={euro(residuo)} sub={`Incassato ${euro(incassato)}`} />
+        {analisi && <Kpi label="Da incassare" value={euro(residuo)} sub={`Incassato ${euro(incassato)}`} />}
       </div>
       <div className="grid g2">
         <div className="card" data-testid="home-agenda">
@@ -55,7 +56,7 @@ export default function B2CHome() {
         <div className="card">
           <h2>Lead aperti per fase</h2>
           <Bars data={perStadio} fmt={num} />
-          <p className="small" style={{ margin: '10px 0 0' }}><Link to="/lead">Apri la pipeline</Link> · <Link to="/pipeline-squadre">Controlla gli avvisi</Link></p>
+          <p className="small" style={{ margin: '10px 0 0' }}><Link to="/lead">Apri la pipeline</Link>{analisi && <> · <Link to="/pipeline-squadre">Controlla gli avvisi</Link></>}</p>
         </div>
       </div>
     </>

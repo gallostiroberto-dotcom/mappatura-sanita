@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'member' | 'viewer' | 'pending'
+export type Role = 'admin' | 'member' | 'viewer' | 'b2c' | 'pending'
 export type StageKind = 'open' | 'won' | 'parked' | 'lost'
 
 export interface Profile { id: string; email: string; full_name: string; role: Role; created_at: string }

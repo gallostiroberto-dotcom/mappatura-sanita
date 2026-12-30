@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Head } from '../components/ui'
-import { dt, readSel } from '../lib/b2c'
+import { dt, readSel, useRuolo } from '../lib/b2c'
 import { formStrings } from '../lib/forms'
 import { useStore } from '../lib/store'
 import { supabase, SUPABASE_URL } from '../lib/supabase'
@@ -30,8 +30,8 @@ function isCoda(v: unknown): v is Coda {
 function isCodaList(v: unknown): v is Coda[] { return Array.isArray(v) && v.every(isCoda) }
 
 export default function B2CAutomatismi() {
-  const { profile } = useStore()
-  const admin = profile?.role === 'admin'
+  const admin = useRuolo().gestisce
+  const { isAdmin } = useStore()
   const [sel] = useState(readSel)
   const [numeri, setNumeri] = useState<Numero[]>([])
   const [regole, setRegole] = useState<Regola[]>([])
@@ -127,10 +127,10 @@ export default function B2CAutomatismi() {
         {numeri.map(n => (
           <div className="task" key={n.phone_number_id}>
             <span className="tt"><b>{n.nome}</b> <span className="small muted">· {n.numero ?? 'numero non indicato'} · ID {n.phone_number_id}{n.booking_url ? ` · prenotazioni ${n.booking_url}` : ''}</span></span>
-            {admin && <button className="btn ghost" onClick={() => void delNumero(n)}>Scollega</button>}
+            {isAdmin && <button className="btn ghost" onClick={() => void delNumero(n)}>Scollega</button>}
           </div>
         ))}
-        {admin && !numeri.length && (
+        {isAdmin && !numeri.length && (
           <form className="row" style={{ marginTop: 8 }} onSubmit={e => void addNumero(e)}>
             <input name="nome" required maxLength={60} placeholder="Nome (es. linea principale)" />
             <input name="pnid" required inputMode="numeric" placeholder="Phone Number ID" />

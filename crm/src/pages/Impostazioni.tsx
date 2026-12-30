@@ -9,7 +9,7 @@ import { useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
 import { ACTIVITY_TYPES, type ActivityType, type Role } from '../lib/types'
 
-const ROLES: [Role, string][] = [['admin', 'Amministratore'], ['member', 'Operativo'], ['viewer', 'Sola lettura'], ['pending', 'In attesa (nessun accesso)']]
+const ROLES: [Role, string][] = [['admin', 'Amministratore'], ['member', 'Operativo'], ['viewer', 'Sola lettura'], ['b2c', 'Solo B2C (ruolo per azienda)'], ['pending', 'In attesa (nessun accesso)']]
 const BATCH = 250
 
 type Src = Record<string, unknown> & { legacy_key: string; _deal: { stage: string; priority: string | null; note: string | null } }

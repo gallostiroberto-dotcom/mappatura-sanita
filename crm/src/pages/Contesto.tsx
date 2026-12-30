@@ -8,7 +8,8 @@ export interface Contesto { mode: 'b2b' | 'b2c'; azienda: string; progetto: stri
 /** Scelta del contesto di lavoro all'ingresso: B2B (acquisizioni) oppure B2C, e in quest'ultimo l'azienda e il progetto. */
 export default function ContestoPage({ onChoose }: { onChoose: (c: Contesto) => void }) {
   const { profile, isAdmin } = useStore()
-  const [step, setStep] = useState<'mode' | 'b2c'>('mode')
+  const soloB2C = profile?.role === 'b2c'
+  const [step, setStep] = useState<'mode' | 'b2c'>(soloB2C ? 'b2c' : 'mode')
   const [aziende, setAziende] = useState<Azienda[]>([])
   const [progetti, setProgetti] = useState<Progetto[]>([])
   const [loading, setLoading] = useState(true)
@@ -50,7 +51,7 @@ export default function ContestoPage({ onChoose }: { onChoose: (c: Contesto) => 
               )
             })}
             <div className="row">
-              <button className="btn ghost" onClick={() => setStep('mode')}>Indietro</button>
+              {!soloB2C && <button className="btn ghost" onClick={() => setStep('mode')}>Indietro</button>}
               {aziende.length > 1 && <button className="btn ghost" onClick={() => onChoose({ mode: 'b2c', azienda: '', progetto: '', label: 'B2C · tutte le aziende' })}>Tutte le aziende</button>}
               {isAdmin && !aziende.length && !loading && <button className="btn" onClick={() => onChoose({ mode: 'b2c', azienda: '', progetto: '', label: 'B2C' })}>Entra e configura</button>}
             </div>
