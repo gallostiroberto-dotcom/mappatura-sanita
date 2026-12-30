@@ -225,3 +225,14 @@ pre.code { background: #0f1b33; color: #dbe6fb; padding: 12px; border-radius: 8p
 /* pagamenti: avviso bonifici e riga di conferma incasso */
 .banner.warn { background: var(--warn-bg); color: var(--warn-ink); }
 tr.riga-form > td { background: rgba(127, 127, 127, .08); }
+/* preventivi */
+.scelte { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.scelta-lista { display: grid; gap: 2px; max-height: 420px; overflow-y: auto; }
+.scelta-lista label { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.scelta-lista label:hover, .scelta-lista label.on { background: rgba(127, 127, 127, .12); }
+.riepilogo { position: sticky; top: 14px; align-self: start; }
+.riepilogo .rr { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.riepilogo .rr.tot { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; font-weight: 600; }
+.riepilogo .rr.grande { font-size: 20px; font-weight: 700; }
+textarea { width: 100%; }
+table input.stretto { width: 90px; }

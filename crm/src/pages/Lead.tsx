@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import ImportLead from '../components/ImportLead'
 import StageEditor from '../components/StageEditor'
 import { Bars, Head, Kpi } from '../components/ui'
@@ -256,7 +257,7 @@ export default function LeadPage() {
 
       {cur && (
         <aside className="drawer" aria-label="Dettaglio del lead">
-          <div className="row" style={{ justifyContent: 'space-between' }}><h1>{nameOf(cur)}</h1><button className="btn ghost sm" onClick={() => setOpen(null)}>Chiudi</button></div>
+          <div className="row" style={{ justifyContent: 'space-between' }}><h1>{nameOf(cur)}</h1><span className="row">{s.canWrite && cur.progetto_id && <Link className="btn sm" to={`/preventivi/nuovo?lead=${cur.id}`}>Nuovo preventivo</Link>}<button className="btn ghost sm" onClick={() => setOpen(null)}>Chiudi</button></span></div>
           <div className="kv">
             {cur.telefono && <div><span>Telefono</span><a href={`tel:${cur.telefono}`}>{cur.telefono}</a></div>}
             {cur.email && <div><span>Email</span><a href={`mailto:${cur.email}`}>{cur.email}</a></div>}

@@ -20,6 +20,9 @@ import B2CTempi from './pages/B2CTempi'
 import B2CContatti from './pages/B2CContatti'
 import B2CEconomia from './pages/B2CEconomia'
 import B2CObiettivi from './pages/B2CObiettivi'
+import B2CPreventivi from './pages/B2CPreventivi'
+import B2CPreventiviImpostazioni from './pages/B2CPreventiviImpostazioni'
+import B2CPreventivoForm from './pages/B2CPreventivoForm'
 import B2CProfit from './pages/B2CProfit'
 import B2CSquadre from './pages/B2CSquadre'
 import B2CPagamenti from './pages/B2CPagamenti'
@@ -100,6 +103,7 @@ export default function App() {
             <NavLink to="/lead">Lead</NavLink>
             <NavLink to="/chiamate">Chiamate</NavLink>
             <NavLink to="/calendario">Calendario</NavLink>
+            <NavLink to="/preventivi">Preventivi</NavLink>
             <NavLink to="/obiettivi">Obiettivi</NavLink>
             <NavLink to="/profit">Profit</NavLink>
             <div className="navsec">Anagrafiche</div>
@@ -148,6 +152,10 @@ export default function App() {
             <Route path="/home" element={<B2CHome />} />
             <Route path="/chat" element={<B2CChat />} />
             <Route path="/obiettivi" element={<B2CObiettivi />} />
+            <Route path="/preventivi" element={<B2CPreventivi />} />
+            <Route path="/preventivi/nuovo" element={<B2CPreventivoForm />} />
+            {ruolo.gestisce && <Route path="/preventivi/impostazioni" element={<B2CPreventiviImpostazioni />} />}
+            <Route path="/preventivi/:id" element={<B2CPreventivoForm />} />
             <Route path="/profit" element={<B2CProfit />} />
             {ruolo.analisi && <Route path="/squadre" element={<B2CSquadre />} />}
             {ruolo.finanza && <Route path="/economia" element={<B2CEconomia />} />}
