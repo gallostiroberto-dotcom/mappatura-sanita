@@ -30,7 +30,7 @@ export default function B2CEconomia() {
   const conto = useMemo(() => {
     const di = (k: string) => {
       const righe = d.chiusure.filter(c => meseDi(c.data) === k)
-      const fatturato = righe.reduce((a, c) => a + Number(c.valore), 0)
+      const fatturato = righe.reduce((a, c) => a + c.valore, 0)
       const chiusura = compensoChiusure(righe.length, d.eco), bonus = bonusFatturato(fatturato, d.eco)
       const operatori = righe.reduce((a, c) => a + compensoDi(d.operatori.find(o => o.id === c.operatore_id), d.eco), 0)
       return { k, righe, n: righe.length, fatturato, chiusura, bonus, operatori }

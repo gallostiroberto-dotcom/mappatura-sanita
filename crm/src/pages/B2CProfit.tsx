@@ -35,11 +35,11 @@ export default function B2CProfit() {
     for (const r of righe) {
       const o = r.operatore_id ? opById.get(r.operatore_id) : undefined, k = o?.id ?? ''
       const cur = m.get(k) ?? { nome: o?.nome ?? 'Non assegnato', squadra: (o?.squadra_id ? sqById.get(o.squadra_id)?.nome : null) ?? 'Nessuna', n: 0, valore: 0, unit: compensoDi(o, d.eco) }
-      cur.n++; cur.valore += Number(r.valore); m.set(k, cur)
+      cur.n++; cur.valore += r.valore; m.set(k, cur)
     }
     return [...m.values()].toSorted((a, b) => b.n - a.n)
   }, [righe, opById, sqById, d.eco])
-  const valore = righe.reduce((a, r) => a + Number(r.valore), 0)
+  const valore = righe.reduce((a, r) => a + r.valore, 0)
   const daAssegnare = righe.filter(r => !r.operatore_id || !opById.has(r.operatore_id)).length
   const compensi = perOperatore.reduce((a, r) => a + r.n * r.unit, 0)
 
@@ -99,7 +99,7 @@ export default function B2CProfit() {
                 <td>{gestisce
                   ? <select value={c.operatore_id ?? ''} aria-label={`Chiuso da, ${dateIT(c.data)}`} onChange={e => void assegna(c, e.target.value)}><option value="">Non assegnato</option>{d.operatori.map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}</select>
                   : (c.operatore_id ? opById.get(c.operatore_id)?.nome : null) ?? 'Non assegnato'}</td>
-                <td className="right num">{euro(Number(c.valore))}</td><td className="small muted">{c.note ?? ''}</td>
+                <td className="right num">{euro(c.valore)}</td><td className="small muted">{c.note ?? ''}</td>
                 {gestisce && <td className="right"><button className="btn ghost sm" onClick={() => void elimina(c)}>Elimina</button></td>}
               </tr>
             ))}
