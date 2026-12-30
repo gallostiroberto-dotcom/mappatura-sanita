@@ -66,8 +66,11 @@ export default function AziendeB2C({ onChange }: { onChange?: () => void }) {
     }
     return run(supabase.from('b2c_membri').upsert({ azienda_id, user_id, ruolo }, { onConflict: 'azienda_id,user_id' }))
   }
-  const setOperatore = (azienda_id: string, user_id: string, operatore_id: string) =>
-    run(supabase.from('b2c_membri').update({ operatore_id: operatore_id || null }).eq('azienda_id', azienda_id).eq('user_id', user_id))
+  // per il ruolo operatore il collegamento è obbligatorio: senza, non vede i propri lead né i propri interventi
+  const setOperatore = (azienda_id: string, user_id: string, operatore_id: string) => {
+    if (!operatore_id && membri.find(x => x.azienda_id === azienda_id && x.user_id === user_id)?.ruolo === 'operatore') { setErr('Per il ruolo operatore il collegamento a un operatore è obbligatorio.'); return }
+    return run(supabase.from('b2c_membri').update({ operatore_id: operatore_id || null }).eq('azienda_id', azienda_id).eq('user_id', user_id))
+  }
 
   async function invita(e: FormEvent<HTMLFormElement>, azienda_id: string) {
     e.preventDefault(); const el = e.currentTarget, d = formStrings(el)
@@ -117,7 +120,8 @@ export default function AziendeB2C({ onChange }: { onChange?: () => void }) {
                       <td><select value={m?.ruolo ?? ''} aria-label={`Ruolo di ${u.email} in ${a.nome}`} onChange={e => void setRuolo(a.id, u.id, e.target.value)}>
                         <option value="">Nessun accesso</option>{RUOLI_B2C.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
                       <td>{m ? <select value={m.operatore_id ?? ''} aria-label={`Operatore di ${u.email}`} onChange={e => void setOperatore(a.id, u.id, e.target.value)}>
-                        <option value="">Nessuno</option>{ops.map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}</select> : null}</td>
+                        <option value="">Nessuno</option>{ops.map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}</select> : null}
+                        {m?.ruolo === 'operatore' && !m.operatore_id && <span className="badge late" style={{ marginLeft: 6 }}>Obbligatorio: da collegare</span>}</td>
                     </tr>
                   )
                 })}

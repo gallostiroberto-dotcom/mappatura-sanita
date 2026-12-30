@@ -9,6 +9,7 @@ import Agenda from './pages/Agenda'
 import Analytics from './pages/Analytics'
 import Automazioni from './pages/Automazioni'
 import B2CAutomatismi from './pages/B2CAutomatismi'
+import B2CAgendaInterventi from './pages/B2CAgendaInterventi'
 import B2CCalendario from './pages/B2CCalendario'
 import B2CChat from './pages/B2CChat'
 import { B2CMedici, B2CProdotti, B2CTemplate } from './pages/B2CCataloghi'
@@ -19,6 +20,8 @@ import B2CPipelineSquadre from './pages/B2CPipelineSquadre'
 import B2CTempi from './pages/B2CTempi'
 import B2CContatti from './pages/B2CContatti'
 import B2CEconomia from './pages/B2CEconomia'
+import B2CEconomiaInterventi from './pages/B2CEconomiaInterventi'
+import B2CInterventi from './pages/B2CInterventi'
 import B2CObiettivi from './pages/B2CObiettivi'
 import B2CPreventivi from './pages/B2CPreventivi'
 import B2CPreventiviImpostazioni from './pages/B2CPreventiviImpostazioni'
@@ -103,6 +106,8 @@ export default function App() {
             <NavLink to="/lead">Lead</NavLink>
             <NavLink to="/chiamate">Chiamate</NavLink>
             <NavLink to="/calendario">Calendario</NavLink>
+            <NavLink to="/agenda-interventi">Agenda interventi</NavLink>
+            <NavLink to="/interventi">Interventi</NavLink>
             <NavLink to="/preventivi">Preventivi</NavLink>
             <NavLink to="/obiettivi">Obiettivi</NavLink>
             <NavLink to="/profit">Profit</NavLink>
@@ -119,6 +124,7 @@ export default function App() {
                 <NavLink to="/operatori">Operatori</NavLink>
                 <NavLink to="/squadre">Squadre</NavLink>
                 {ruolo.finanza && <NavLink to="/economia">Economia</NavLink>}
+                {ruolo.finanza && <NavLink to="/economia-interventi">Economia interventi</NavLink>}
               </>
             )}
             <div className="navsec">Sistema</div>
@@ -169,6 +175,9 @@ export default function App() {
             {ruolo.analisi && <Route path="/vinti" element={<B2CVinti />} />}
             {ruolo.analisi && <Route path="/stats" element={<B2CStats />} />}
             <Route path="/calendario" element={<B2CCalendario />} />
+            <Route path="/agenda-interventi" element={<B2CAgendaInterventi />} />
+            <Route path="/interventi" element={<B2CInterventi />} />
+            {ruolo.finanza && <Route path="/economia-interventi" element={<B2CEconomiaInterventi />} />}
             {ruolo.analisi && <Route path="/pagamenti" element={<B2CPagamenti />} />}
             <Route path="/template" element={<B2CTemplate />} />
             <Route path="/prodotti" element={<B2CProdotti />} />
