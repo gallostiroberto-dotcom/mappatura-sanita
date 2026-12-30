@@ -7,6 +7,13 @@ import PasswordForm from './components/PasswordForm'
 import Agenda from './pages/Agenda'
 import Analytics from './pages/Analytics'
 import Automazioni from './pages/Automazioni'
+import B2CCalendario from './pages/B2CCalendario'
+import { B2CMedici, B2CProdotti, B2CTemplate } from './pages/B2CCataloghi'
+import B2CChiamate from './pages/B2CChiamate'
+import B2CContatti from './pages/B2CContatti'
+import B2CPagamenti from './pages/B2CPagamenti'
+import B2CStats from './pages/B2CStats'
+import B2CVinti from './pages/B2CVinti'
 import ContestoPage, { type Contesto } from './pages/Contesto'
 import Dashboard from './pages/Dashboard'
 import Impostazioni from './pages/Impostazioni'
@@ -71,7 +78,22 @@ export default function App() {
         <div className="brand-sub">Sanità privata</div>
         <div className="ctxbox" data-testid="ctx-attuale"><span>Contesto</span><b>{ctx.label}</b><button onClick={leave}>Cambia contesto</button></div>
         {b2c ? (
-          <NavLink to="/lead">Lead pazienti</NavLink>
+          <>
+            <div className="navsec">Operatività</div>
+            <NavLink to="/lead">Lead</NavLink>
+            <NavLink to="/chiamate">Chiamate</NavLink>
+            <NavLink to="/calendario">Calendario</NavLink>
+            <div className="navsec">Anagrafiche</div>
+            <NavLink to="/contatti">Contatti</NavLink>
+            <div className="navsec">Analisi</div>
+            <NavLink to="/vinti">Vinti</NavLink>
+            <NavLink to="/pagamenti">Pagamenti</NavLink>
+            <NavLink to="/stats">Stats</NavLink>
+            <div className="navsec">Sistema</div>
+            <NavLink to="/template">Template</NavLink>
+            <NavLink to="/prodotti">Prodotti</NavLink>
+            <NavLink to="/medici">Medici</NavLink>
+          </>
         ) : (
           <>
             <NavLink to="/" end>Dashboard</NavLink>
@@ -82,7 +104,7 @@ export default function App() {
             <NavLink to="/analytics">Analytics</NavLink>
           </>
         )}
-        <div className="navsec">Sistema</div>
+        {!b2c && <div className="navsec">Sistema</div>}
         <NavLink to="/impostazioni">Impostazioni</NavLink>
         <div className="foot">
           <b>{profile.full_name || profile.email}</b>
@@ -95,6 +117,15 @@ export default function App() {
         {b2c ? (
           <Routes>
             <Route path="/lead" element={<Lead key={`${ctx.azienda}|${ctx.progetto}`} />} />
+            <Route path="/chiamate" element={<B2CChiamate />} />
+            <Route path="/contatti" element={<B2CContatti />} />
+            <Route path="/vinti" element={<B2CVinti />} />
+            <Route path="/stats" element={<B2CStats />} />
+            <Route path="/calendario" element={<B2CCalendario />} />
+            <Route path="/pagamenti" element={<B2CPagamenti />} />
+            <Route path="/template" element={<B2CTemplate />} />
+            <Route path="/prodotti" element={<B2CProdotti />} />
+            <Route path="/medici" element={<B2CMedici />} />
             <Route path="/impostazioni" element={<Impostazioni />} />
             <Route path="*" element={<Navigate to="/lead" replace />} />
           </Routes>
