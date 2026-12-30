@@ -65,11 +65,13 @@ export function useB2C() {
 export const euro = (v: number | null | undefined) => (v == null ? '' : v.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2, useGrouping: 'always' }))
 
 /** Righe di una tabella B2C limitate al progetto (o all'azienda, tramite le regole di accesso) del contesto scelto. */
-export function useRows<T>(table: string, cols: string, order: string, ascending = true, initialRows: T[] = []): { rows: T[]; loading: boolean; err: string | null } {
+export function useRows<T>(table: string, cols: string, order: string, ascending = true, initialRows: T[] = []): { rows: T[]; loading: boolean; err: string | null; reload: () => void } {
   const [rows, setRows] = useState<T[]>(initialRows)
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState<string | null>(null)
   const [sel] = useState(readSel)
+  const [giro, setGiro] = useState(0)
+  const reload = useCallback(() => setGiro(g => g + 1), [])
   useEffect(() => {
     let live = true
     fetchAll<T>((x, y) => {
@@ -78,8 +80,8 @@ export function useRows<T>(table: string, cols: string, order: string, ascending
       return q.order(order, { ascending }).order('id').range(x, y)
     }).then(r => { if (live) { setRows(r); setErr(null) } }, e => { if (live) setErr(e instanceof Error ? e.message : String(e)) }).finally(() => { if (live) setLoading(false) })
     return () => { live = false }
-  }, [table, cols, order, ascending, sel])
-  return { rows, loading, err }
+  }, [table, cols, order, ascending, sel, giro])
+  return { rows, loading, err, reload }
 }
 
 export const answered = (esito: string | null, dur: number | null) => (esito ? /rispost|answered|ok/i.test(esito) && !/senza|non|no_|miss|nessuna/i.test(esito) : (dur ?? 0) > 0)
