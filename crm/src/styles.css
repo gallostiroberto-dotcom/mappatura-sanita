@@ -139,6 +139,13 @@ td.right, th.right { text-align: right; }
 .badge.s-Nuovo { background: var(--accent-soft); color: #174f96; } .badge.s-Prenotato { background: var(--good-bg); color: var(--good-ink); }
 .badge.s-Da { background: var(--warn-bg); color: var(--warn-ink); } .badge.s-Non { background: #eef1f6; color: var(--ink-3); }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -8px 0 30px rgba(20,35,63,.14); padding: 20px; overflow-y: auto; z-index: 30; display: grid; gap: 14px; align-content: start; }
+/* stadi dei lead */
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex: none; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 7px 12px; font: inherit; cursor: pointer; color: var(--ink-2); }
+.seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.stage-row { display: grid; grid-template-columns: auto 44px minmax(140px, 1fr) repeat(3, auto) auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.stage-row input[type=color] { width: 40px; height: 30px; padding: 2px; }
 .drawer audio { width: 100%; margin-top: 6px; }
 pre.code { background: #0f1b33; color: #dbe6fb; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; }
 @media (max-width: 900px) { .navsec { display: none; } }

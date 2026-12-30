@@ -93,8 +93,8 @@ export interface Contact { id: string; company_id: string; nome: string; ruolo: 
 export interface Rule { id: string; name: string; trigger_stage: string; task_title: string; due_in_days: number; active: boolean }
 export interface StageChange { id: number; company_id: string; from_stage: string | null; to_stage: string; changed_by: string | null; changed_at: string }
 
-export const LEAD_STATI = ['Nuovo', 'Da richiamare', 'Contattato', 'Prenotato', 'Non interessato', 'Non raggiungibile'] as const
-export type LeadStato = (typeof LEAD_STATI)[number]
+export interface LeadStage { id: string; progetto_id: string; nome: string; ordine: number; colore: string; is_won: boolean; is_lost: boolean; is_pool: boolean }
+export interface StageEvent { id: string; lead_id: string; from_nome: string | null; to_nome: string | null; at: string; by_user: string | null; causa: string }
 export const LEAD_SOURCES: Record<string, string> = { meta: 'Meta', google: 'Google Ads', web: 'Sito web', n8n: 'n8n', telefono: 'Telefono', manuale: 'Manuale', altro: 'Altro' }
 
 export interface Lead {
@@ -109,7 +109,11 @@ export interface Lead {
   source: string
   campagna: string | null
   form: string | null
-  stato: LeadStato
+  stato: string
+  stage_id: string | null
+  citta: string | null
+  operatore: string | null
+  tag: string | null
   owner_id: string | null
   next_call_at: string | null
   note: string | null

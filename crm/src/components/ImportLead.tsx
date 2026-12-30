@@ -1,7 +1,7 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { num } from '../lib/format'
 import { supabase } from '../lib/supabase'
-import { LEAD_STATI, type Progetto } from '../lib/types'
+import type { LeadStage, Progetto } from '../lib/types'
 
 /** Campi del CRM e intestazioni riconosciute in automatico nelle esportazioni di altri sistemi. */
 const FIELDS: { k: string; label: string; alias: string[] }[] = [
@@ -10,21 +10,19 @@ const FIELDS: { k: string; label: string; alias: string[] }[] = [
   { k: 'full', label: 'Nome completo', alias: ['nome completo', 'nominativo', 'full name', 'fullname', 'nome e cognome', 'contatto', 'lead', 'cliente', 'paziente'] },
   { k: 'telefono', label: 'Telefono', alias: ['telefono', 'cellulare', 'phone', 'phone number', 'numero', 'numero di telefono', 'tel', 'mobile'] },
   { k: 'email', label: 'Email', alias: ['email', 'e mail', 'mail', 'indirizzo email'] },
-  { k: 'created_at', label: 'Data di arrivo', alias: ['data', 'data creazione', 'data di creazione', 'creato il', 'created at', 'created time', 'created', 'data lead', 'data inserimento', 'data arrivo'] },
-  { k: 'stato', label: 'Stato', alias: ['stato', 'status', 'esito', 'fase', 'stage'] },
+  { k: 'created_at', label: 'Data di arrivo', alias: ['data', 'creato', 'creazione', 'data creazione', 'data di creazione', 'creato il', 'created at', 'created time', 'created', 'data lead', 'data inserimento', 'data arrivo'] },
+  { k: 'stato', label: 'Stadio', alias: ['stato', 'status', 'esito', 'fase', 'stage', 'stadio'] },
   { k: 'source', label: 'Fonte', alias: ['fonte', 'source', 'sorgente', 'origine', 'canale', 'platform', 'piattaforma'] },
   { k: 'campagna', label: 'Campagna', alias: ['campagna', 'campaign', 'campaign name', 'nome campagna', 'utm campaign'] },
   { k: 'form', label: 'Modulo', alias: ['form', 'form name', 'modulo', 'nome modulo'] },
   { k: 'prestazione', label: 'Prestazione', alias: ['prestazione', 'servizio', 'trattamento', 'intervento', 'interesse', 'service'] },
-  { k: 'sede', label: 'Sede', alias: ['sede', 'struttura', 'citta', 'città', 'city', 'location'] },
+  { k: 'sede', label: 'Sede', alias: ['sede', 'struttura', 'location', 'centro'] },
+  { k: 'citta', label: 'Città', alias: ['citta', 'city', 'comune'] },
+  { k: 'operatore', label: 'Operatore', alias: ['operatore', 'operatrice', 'assegnatario', 'owner', 'agente'] },
+  { k: 'tag', label: 'Etichetta di origine', alias: ['tag', 'mirror', 'etichetta'] },
   { k: 'messaggio', label: 'Messaggio', alias: ['messaggio', 'message', 'richiesta'] },
   { k: 'note', label: 'Note', alias: ['note', 'notes', 'commenti', 'commento'] },
   { k: 'external_id', label: 'Identificativo di origine', alias: ['id', 'lead id', 'leadgen id', 'external id', 'identificativo'] },
-]
-const STATI_ALIAS: [RegExp, string][] = [
-  [/prenot|appuntament|fissat|convert|vint|acquis|chius[oa] vint/, 'Prenotato'], [/richiam|follow|ricontatt/, 'Da richiamare'],
-  [/non interess|pers[oa]|rifiut|scart|squalific/, 'Non interessato'], [/non raggiung|non rispo|irreperib|numero errat/, 'Non raggiungibile'],
-  [/contattat|in lavoraz|in trattat|qualific/, 'Contattato'], [/nuov|new|da contatt|aperto/, 'Nuovo'],
 ]
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
@@ -52,10 +50,9 @@ function parseDate(v: string): string | null {
   const d = m ? new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] ?? 12), Number(m[5] ?? 0)) : new Date(v)
   return v.trim() && !Number.isNaN(d.getTime()) && d.getFullYear() > 2000 ? d.toISOString() : null
 }
-const sourceOf = (v: string) => { const n = norm(v); return /facebook|instagram|meta|fb|ig/.test(n) ? 'meta' : /google|adwords|gads|youtube/.test(n) ? 'google' : /sito|web|landing|form/.test(n) ? 'web' : /telefon|chiamat|phone/.test(n) ? 'telefono' : n ? 'altro' : 'altro' }
-const statoOf = (v: string) => { const n = norm(v); return LEAD_STATI.find(s => norm(s) === n) ?? STATI_ALIAS.find(([re]) => re.test(n))?.[1] ?? 'Nuovo' }
+const sourceOf = (v: string) => { const n = norm(v); return /facebook|instagram|meta|fb|ig/.test(n) ? 'meta' : /google|adwords|gads|youtube/.test(n) ? 'google' : /sito|web|landing|form/.test(n) ? 'web' : /telefon|chiamat|phone/.test(n) ? 'telefono' : /manual/.test(n) ? 'manuale' : 'altro' }
 
-export default function ImportLead({ progetti, label, initial, onClose, onDone }: { progetti: Progetto[]; label: (p: Progetto) => string; initial: string; onClose: () => void; onDone: () => void }) {
+export default function ImportLead({ progetti, stages, canCreateStages, label, initial, onClose, onDone }: { progetti: Progetto[]; stages: LeadStage[]; canCreateStages: boolean; label: (p: Progetto) => string; initial: string; onClose: () => void; onDone: () => void }) {
   const [rows, setRows] = useState<string[][]>([])
   const [map, setMap] = useState<Record<string, number>>({})
   const [progetto, setProgetto] = useState(initial)
@@ -75,21 +72,33 @@ export default function ImportLead({ progetti, label, initial, onClose, onDone }
 
   const get = (r: string[], k: string) => (map[k] != null && map[k] >= 0 ? (r[map[k]] ?? '').trim() : '')
   const valid = data.filter(r => get(r, 'telefono') || get(r, 'email'))
+  // Stadi del file a confronto con quelli del progetto: quelli mancanti vengono creati (solo amministratori) o ricondotti al primo stadio.
+  const prStages = stages.filter(x => x.progetto_id === progetto)
+  const fileStages = useMemo(() => { const m = new Map<string, number>(); for (const r of valid) { const v = get(r, 'stato'); if (v) m.set(v, (m.get(v) ?? 0) + 1) } return m }, [valid, map]) // eslint-disable-line react-hooks/exhaustive-deps
+  const missing = [...fileStages.keys()].filter(v => !prStages.some(x => norm(x.nome) === norm(v)))
 
   async function run() {
     if (!progetto) return setMsg({ err: true, text: 'Scegliere il progetto di destinazione.' })
     setBusy(true); setMsg(null)
+    let known = prStages
+    if (missing.length && canCreateStages) {
+      const base = Math.max(0, ...prStages.map(x => x.ordine))
+      const { data: made, error } = await supabase.from('b2c_stages').insert(missing.map((nome, i) => ({ progetto_id: progetto, nome, ordine: base + i + 1 }))).select('id,progetto_id,nome,ordine,colore,is_won,is_lost,is_pool')
+      if (error) { setBusy(false); return setMsg({ err: true, text: `Creazione degli stadi non riuscita: ${error.message}` }) }
+      known = [...prStages, ...(made as LeadStage[])]
+    }
+    const stageOf = (v: string) => known.find(x => norm(x.nome) === norm(v))?.id ?? null
     const payload = valid.map(r => {
       let nome = get(r, 'nome'), cognome = get(r, 'cognome'); const full = get(r, 'full')
       if (!nome && !cognome && full) { const i = full.indexOf(' '); nome = i < 0 ? full : full.slice(0, i); cognome = i < 0 ? '' : full.slice(i + 1) }
-      const telefono = get(r, 'telefono'), email = get(r, 'email'), created = parseDate(get(r, 'created_at')), stato = statoOf(get(r, 'stato'))
+      const telefono = get(r, 'telefono'), email = get(r, 'email'), created = parseDate(get(r, 'created_at'))
       // identificativo stabile: una seconda importazione dello stesso file non crea doppioni
-      const external_id = get(r, 'external_id') || `csv-${telefono.replace(/\D/g, '') || email.toLowerCase()}-${created?.slice(0, 10) ?? ''}`
+      const external_id = get(r, 'external_id') || `csv-${telefono.replace(/\D/g, '') || email.toLowerCase()}-${created ?? ''}`
       return {
         progetto_id: progetto, nome: nome || null, cognome: cognome || null, telefono: telefono || null, email: email || null,
-        sede: get(r, 'sede') || null, prestazione: get(r, 'prestazione') || null, messaggio: get(r, 'messaggio') || null, note: get(r, 'note') || null,
+        sede: get(r, 'sede') || null, citta: get(r, 'citta') || null, operatore: get(r, 'operatore') || null, tag: get(r, 'tag') || null, stage_id: stageOf(get(r, 'stato')), prestazione: get(r, 'prestazione') || null, messaggio: get(r, 'messaggio') || null, note: get(r, 'note') || null,
         campagna: get(r, 'campagna') || null, form: get(r, 'form') || null, source: map.source != null && map.source >= 0 ? sourceOf(get(r, 'source')) : 'altro',
-        stato, external_id, // il tempo al primo contatto non è noto per i lead storici: resta vuoto e non altera l'indicatore
+        external_id, // il tempo al primo contatto non è noto per i lead storici: resta vuoto e non altera l'indicatore
         raw: Object.fromEntries(head.map((h, i) => [h || `colonna_${i + 1}`, r[i] ?? ''])), ...(created ? { created_at: created } : {}),
       }
     })
@@ -120,7 +129,11 @@ export default function ImportLead({ progetti, label, initial, onClose, onDone }
                   <option value={-1}>Non importare</option>{head.map((h, i) => <option key={i} value={i}>{h || `Colonna ${i + 1}`}</option>)}</select></label>
             ))}
           </div>
-          <p className="small muted">{num(data.length)} righe nel file, {num(valid.length)} con telefono o email. Stati non riconosciuti vengono importati come "Nuovo".</p>
+          <p className="small muted">{num(data.length)} righe nel file, {num(valid.length)} con telefono o email. </p>
+          {fileStages.size > 0 && progetto && (
+            <p className="small" data-testid="stadi-file">Stadi nel file: {[...fileStages].map(([v, n]) => `${v} (${num(n)})`).join(', ')}.{' '}
+              {missing.length ? (canCreateStages ? `Verranno creati nel progetto: ${missing.join(', ')}.` : `Non presenti nel progetto, i lead andranno nel primo stadio: ${missing.join(', ')}.`) : 'Tutti corrispondono agli stadi del progetto.'}</p>
+          )}
           <button className="btn" disabled={busy || !valid.length} onClick={() => void run()}>{busy ? 'Importazione in corso…' : `Importa ${num(valid.length)} lead`}</button>
         </>
       )}
