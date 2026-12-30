@@ -18,6 +18,10 @@ import B2COperatori from './pages/B2COperatori'
 import B2CPipelineSquadre from './pages/B2CPipelineSquadre'
 import B2CTempi from './pages/B2CTempi'
 import B2CContatti from './pages/B2CContatti'
+import B2CEconomia from './pages/B2CEconomia'
+import B2CObiettivi from './pages/B2CObiettivi'
+import B2CProfit from './pages/B2CProfit'
+import B2CSquadre from './pages/B2CSquadre'
 import B2CPagamenti from './pages/B2CPagamenti'
 import B2CStats from './pages/B2CStats'
 import B2CVinti from './pages/B2CVinti'
@@ -96,6 +100,8 @@ export default function App() {
             <NavLink to="/lead">Lead</NavLink>
             <NavLink to="/chiamate">Chiamate</NavLink>
             <NavLink to="/calendario">Calendario</NavLink>
+            <NavLink to="/obiettivi">Obiettivi</NavLink>
+            <NavLink to="/profit">Profit</NavLink>
             <div className="navsec">Anagrafiche</div>
             <NavLink to="/contatti">Contatti</NavLink>
             {ruolo.analisi && (
@@ -107,6 +113,8 @@ export default function App() {
                 <NavLink to="/stats">Stats</NavLink>
                 <NavLink to="/tempi">Tempi conversione</NavLink>
                 <NavLink to="/operatori">Operatori</NavLink>
+                <NavLink to="/squadre">Squadre</NavLink>
+                {ruolo.finanza && <NavLink to="/economia">Economia</NavLink>}
               </>
             )}
             <div className="navsec">Sistema</div>
@@ -139,6 +147,10 @@ export default function App() {
           <Routes>
             <Route path="/home" element={<B2CHome />} />
             <Route path="/chat" element={<B2CChat />} />
+            <Route path="/obiettivi" element={<B2CObiettivi />} />
+            <Route path="/profit" element={<B2CProfit />} />
+            {ruolo.analisi && <Route path="/squadre" element={<B2CSquadre />} />}
+            {ruolo.finanza && <Route path="/economia" element={<B2CEconomia />} />}
             {ruolo.gestisce && <Route path="/automatismi" element={<B2CAutomatismi />} />}
             {ruolo.analisi && <Route path="/pipeline-squadre" element={<B2CPipelineSquadre />} />}
             {ruolo.analisi && <Route path="/tempi" element={<B2CTempi />} />}

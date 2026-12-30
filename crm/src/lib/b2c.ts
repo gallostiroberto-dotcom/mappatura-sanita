@@ -62,7 +62,7 @@ export function useB2C() {
   return { leads, calls: scopedCalls, stages: scopedStages, leadById, stageById, loading, err, reload }
 }
 
-export const euro = (v: number | null | undefined) => (v == null ? '' : v.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }))
+export const euro = (v: number | null | undefined) => (v == null ? '' : v.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2, useGrouping: 'always' }))
 
 /** Righe di una tabella B2C limitate al progetto (o all'azienda, tramite le regole di accesso) del contesto scelto. */
 export function useRows<T>(table: string, cols: string, order: string, ascending = true, initialRows: T[] = []): { rows: T[]; loading: boolean; err: string | null } {
@@ -153,6 +153,7 @@ export function useRuolo() {
       scrive: ruolo === 'admin' || ruolo === 'manager' || ruolo === 'capo' || ruolo === 'operatore',
       gestisce: ruolo === 'admin' || ruolo === 'manager',
       analisi: ruolo !== null && ruolo !== 'operatore',
+      finanza: ruolo === 'admin' || ruolo === 'manager' || ruolo === 'lettura',
     }
   }, [generale, miei, sel])
 }

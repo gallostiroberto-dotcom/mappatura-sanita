@@ -215,3 +215,10 @@ pre.code { background: #0f1b33; color: #dbe6fb; padding: 12px; border-radius: 8p
 .bubble.out { align-self: flex-end; background: var(--accent-soft); } .bubble.ko { outline: 1px solid var(--crit-ink); }
 .b2c .bubble { background: var(--surface-2); } .b2c .bubble.out { background: var(--accent-soft); }
 @media (max-width: 900px) { .chat { grid-template-columns: 1fr; } }
+/* obiettivi e squadre */
+.prog { position: relative; height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.prog > i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.prog.big { height: 16px; border-radius: 9px; overflow: visible; } .prog.big > i { border-radius: 9px; }
+.prog .tacca { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink-2); }
+.sfida-n { font-size: 22px; font-variant-numeric: tabular-nums; } .sfida-n b { font-size: 34px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: end; }
