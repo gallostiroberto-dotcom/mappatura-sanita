@@ -27,14 +27,19 @@ export default function AziendeB2C({ onChange }: { onChange?: () => void }) {
   const [err, setErr] = useState<string | null>(null)
   const [invito, setInvito] = useState<{ testo: string; link: string | null } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [protetti, setProtetti] = useState<string[]>([])
+  const [pwDi, setPwDi] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [a, p, m, o] = await Promise.all([
+    const [a, p, m, o, x] = await Promise.all([
       supabase.from('b2c_aziende').select('id,nome').order('nome'),
       supabase.from('b2c_progetti').select('id,azienda_id,nome,attivo').order('nome'),
       supabase.from('b2c_membri').select('azienda_id,user_id,ruolo,operatore_id'),
       supabase.from('b2c_operatori').select('id,progetto_id,nome').order('nome'),
+      supabase.rpc('b2c_progetti_protetti'),
     ])
+    const ids: unknown = x.data
+    setProtetti(Array.isArray(ids) ? ids.filter((v): v is string => typeof v === 'string') : [])
     const e = a.error ?? p.error ?? m.error ?? o.error
     if (e) return setErr(e.message)
     setAziende(a.data ?? []); setProgetti(p.data ?? []); setMembri(m.data ?? []); setOperatori(o.data ?? [])
@@ -72,6 +77,15 @@ export default function AziendeB2C({ onChange }: { onChange?: () => void }) {
     return run(supabase.from('b2c_membri').update({ operatore_id: operatore_id || null }).eq('azienda_id', azienda_id).eq('user_id', user_id))
   }
 
+  async function salvaPassword(e: FormEvent<HTMLFormElement>, progetto: string) {
+    e.preventDefault()
+    await run(supabase.rpc('b2c_progetto_password_imposta', { p_progetto: progetto, p_password: formStrings(e.currentTarget)['password'] ?? '' }))
+    setPwDi(null)
+  }
+  const togliPassword = (progetto: string, nome: string) => {
+    if (window.confirm(`Togliere la password del progetto ${nome}? Chi ha accesso all'azienda entrerà senza password.`)) void run(supabase.rpc('b2c_progetto_password_imposta', { p_progetto: progetto, p_password: '' }))
+  }
+
   async function invita(e: FormEvent<HTMLFormElement>, azienda_id: string) {
     e.preventDefault(); const el = e.currentTarget, d = formStrings(el)
     setBusy(true); setErr(null); setInvito(null)
@@ -105,10 +119,20 @@ export default function AziendeB2C({ onChange }: { onChange?: () => void }) {
               {progetti.filter(p => p.azienda_id === a.id).map(p => (
                 <span key={p.id} className="badge" style={{ opacity: p.attivo ? 1 : 0.5 }}>{p.nome}
                   <button className="btn ghost sm" style={{ marginLeft: 6, padding: '0 6px' }} title={p.attivo ? 'Archivia il progetto' : 'Riattiva il progetto'}
-                    onClick={() => void run(supabase.from('b2c_progetti').update({ attivo: !p.attivo }).eq('id', p.id))}>{p.attivo ? 'Archivia' : 'Riattiva'}</button></span>
+                    onClick={() => void run(supabase.from('b2c_progetti').update({ attivo: !p.attivo }).eq('id', p.id))}>{p.attivo ? 'Archivia' : 'Riattiva'}</button>
+                  <button className="btn ghost sm" style={{ marginLeft: 4, padding: '0 6px' }} onClick={() => setPwDi(pwDi === p.id ? null : p.id)}>{protetti.includes(p.id) ? 'Cambia password' : 'Imposta password'}</button>
+                  {protetti.includes(p.id) && <button className="btn ghost sm" style={{ marginLeft: 4, padding: '0 6px' }} onClick={() => togliPassword(p.id, p.nome)}>Togli password</button>}</span>
               ))}
               <form className="row" onSubmit={e => addProgetto(e, a.id)}><input name="nome" placeholder="Nuovo progetto" required aria-label={`Nuovo progetto per ${a.nome}`} /><button className="btn ghost sm">Aggiungi</button></form>
             </div>
+            {progetti.filter(p => p.azienda_id === a.id && p.id === pwDi).map(p => (
+              <form key={p.id} className="row" style={{ marginTop: 8 }} onSubmit={e => void salvaPassword(e, p.id)} data-testid="progetto-pw-form">
+                <b>Password del progetto {p.nome}</b>
+                <input name="password" type="password" required minLength={10} autoComplete="new-password" placeholder="Almeno 10 caratteri" aria-label={`Nuova password del progetto ${p.nome}`} />
+                <button className="btn sm">Salva</button><button type="button" className="btn ghost sm" onClick={() => setPwDi(null)}>Annulla</button>
+                <span className="small muted">Viene chiesta, oltre all'accesso personale, a chiunque entri nel progetto. Va comunicata a voce o su un canale separato.</span>
+              </form>
+            ))}
             <table style={{ marginTop: 10 }} data-testid="membri">
               <thead><tr><th>Utente</th><th>Ruolo nell'azienda</th><th>Operatore collegato</th></tr></thead>
               <tbody>

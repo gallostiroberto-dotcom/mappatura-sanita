@@ -256,3 +256,17 @@ table input.stretto { width: 90px; }
 .ag-av { color: var(--warn-ink); font-weight: 600; }
 /* telefono: la colonna fissa del menu B2C prevaleva sulla regola a colonna unica */
 @media (max-width: 900px) { .b2c.shell { grid-template-columns: minmax(0, 1fr); } .seg { max-width: 100%; overflow-x: auto; } }
+/* firma del paziente */
+.login .card.firma { max-width: 560px; }
+.firma-form { display: grid; gap: 12px; }
+.firma-form label { display: grid; gap: 4px; font-size: 13px; }
+.firma-form label.check { grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--ink-2); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; justify-self: start; }
+/* cambio di contesto dal menu e password del progetto */
+.ctxmenu { display: grid; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.16); }
+.ctxmenu h3 { font-size: 11.5px; color: #c9d5ea; }
+.ctxmenu .row { display: grid; gap: 4px; }
+.ctxmenu .banner { font-size: 12px; padding: 6px 8px; }
+.scelta-pw { display: grid; gap: 8px; }
+.ctxmenu .scelta-pw span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ctxmenu .scelta-pw input { width: 100%; }

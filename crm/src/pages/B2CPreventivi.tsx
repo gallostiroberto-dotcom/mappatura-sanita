@@ -4,7 +4,7 @@ import { Head, Kpi } from '../components/ui'
 import { euro, pct, useRows, useRuolo } from '../lib/b2c'
 import { dateIT, num } from '../lib/format'
 import { formStrings } from '../lib/forms'
-import { clsStato, lista, numDi, percento, primo, STATI_PREV, strDi, type Rec } from '../lib/preventivi'
+import { clsStato, funzione, lista, numDi, percento, primo, STATI_PREV, strDi, type Rec } from '../lib/preventivi'
 import { supabase } from '../lib/supabase'
 
 interface Prev { id: string; numero: number; lead_id: string | null; sede: string; paziente: unknown; stato: string; totale: number; listino: number; scade_at: string | null; created_at: string; motivo_approvazione: string | null
@@ -24,6 +24,7 @@ export default function B2CPreventivi() {
   const [periodo, setPeriodo] = useState('')
   const [dal, setDal] = useState('')
   const [approva, setApprova] = useState<string | null>(null)
+  const [invio, setInvio] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ err: boolean; text: string } | null>(null)
 
   const op = (r: Prev) => strDi(primo(r.leads), 'operatore') || 'Non assegnato'
@@ -40,6 +41,15 @@ export default function B2CPreventivi() {
     e.preventDefault()
     const { error } = await supabase.rpc('b2c_preventivo_approva', { p_id: r.id, p_motivo: formStrings(e.currentTarget)['motivo'] ?? '' })
     esito(error, `Preventivo n. ${r.numero} approvato: ora è una bozza pronta per l'invio.`)
+  }
+  async function invia(r: Prev) {
+    if (!window.confirm(`Inviare al paziente il preventivo n. ${r.numero}? Riceverà per email il link per leggerlo e firmarlo.`)) return
+    setInvio(r.id)
+    const { ok, dati } = await funzione('preventivo-invia', { id: r.id })
+    setInvio(null)
+    const avviso = strDi(dati, 'avviso'), link = strDi(dati, 'link')
+    setMsg(ok ? { err: avviso !== '', text: avviso ? `${avviso} ${link}` : `Preventivo n. ${r.numero} inviato al paziente.` } : { err: true, text: strDi(dati, 'error') || 'Invio non riuscito.' })
+    d.reload()
   }
   async function annulla(r: Prev) {
     if (!window.confirm(`Annullare il preventivo n. ${r.numero}? Non sarà più inviabile né firmabile.`)) return
@@ -86,6 +96,7 @@ export default function B2CPreventivi() {
                   <td className="right nowrap">
                     {scrive && modificabile && <Link className="btn ghost sm" to={`/preventivi/${r.id}`}>Apri</Link>}
                     {gestisce && r.stato === 'da_approvare' && <> <button className="btn sm" onClick={() => setApprova(approva === r.id ? null : r.id)}>{approva === r.id ? 'Chiudi' : 'Approva'}</button></>}
+                    {scrive && r.stato === 'bozza' && <> <button className="btn sm" disabled={invio === r.id} onClick={() => void invia(r)}>{invio === r.id ? 'Invio…' : 'Invia'}</button></>}
                     {scrive && r.stato !== 'firmato' && r.stato !== 'annullato' && <> <button className="btn ghost sm" onClick={() => void annulla(r)}>Annulla</button></>}
                   </td>
                 </tr>

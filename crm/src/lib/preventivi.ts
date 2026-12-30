@@ -1,3 +1,5 @@
+import { supabase } from './supabase'
+
 /** Tipi e letture dell'area preventivi. Prezzi e margini arrivano sempre dal database: qui non si calcola nulla. */
 export type Rec = Record<string, unknown>
 export const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -21,3 +23,12 @@ export const clsStato = (s: string) => (s === 'firmato' ? 'ok' : s === 'da_appro
 export const CAMPI_PAZIENTE: [string, string, string][] = [['nome', 'Nome', 'text'], ['cognome', 'Cognome', 'text'], ['cf', 'Codice fiscale', 'text'], ['nascita', 'Data di nascita', 'date'], ['luogo_nascita', 'Luogo di nascita', 'text'], ['residenza', 'Residenza (via, CAP, comune)', 'text'], ['email', 'Email', 'email'], ['telefono', 'Telefono', 'tel']]
 export const pazienteCompleto = (p: Rec | null) => CAMPI_PAZIENTE.every(([k]) => strDi(p, k).trim() !== '')
 export const percento = (v: number | null) => (v == null ? '' : `${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })}%`)
+
+/** Chiamata a una funzione server: in caso di rifiuto restituisce il messaggio scritto dalla funzione, non quello generico. */
+export async function funzione(nome: string, body: Rec): Promise<{ ok: boolean; dati: Rec }> {
+  const { data, error } = await supabase.functions.invoke<unknown>(nome, { body })
+  if (!error) return { ok: true, dati: isRec(data) ? data : {} }
+  const ctx: unknown = isRec(error) ? error['context'] : null
+  if (ctx instanceof Response) { try { const j: unknown = await ctx.json(); if (isRec(j)) return { ok: false, dati: j } } catch { /* resta il messaggio generico */ } }
+  return { ok: false, dati: { error: 'Servizio non raggiungibile: riprova tra poco.' } }
+}

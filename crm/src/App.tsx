@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { todayISO } from './lib/format'
 import { useRuolo } from './lib/b2c'
 import { useStore } from './lib/store'
 import { supabase } from './lib/supabase'
+import ContestoMenu from './components/ContestoMenu'
 import PasswordForm from './components/PasswordForm'
 import Agenda from './pages/Agenda'
 import Analytics from './pages/Analytics'
@@ -23,6 +24,7 @@ import B2CEconomia from './pages/B2CEconomia'
 import B2CEconomiaInterventi from './pages/B2CEconomiaInterventi'
 import B2CInterventi from './pages/B2CInterventi'
 import B2CObiettivi from './pages/B2CObiettivi'
+import Firma from './pages/Firma'
 import B2CPreventivi from './pages/B2CPreventivi'
 import B2CPreventiviImpostazioni from './pages/B2CPreventiviImpostazioni'
 import B2CPreventivoForm from './pages/B2CPreventivoForm'
@@ -57,15 +59,17 @@ export default function App() {
     if (c.mode === 'b2c') localStorage.setItem('b2c_sel', JSON.stringify({ azienda: c.azienda, progetto: c.progetto }))
     setCtx(c); void navigate(c.mode === 'b2c' ? '/home' : '/')
   }
-  const leave = () => { sessionStorage.removeItem(CTX_KEY); setCtx(null) }
   const signOut = () => { sessionStorage.removeItem(CTX_KEY); setCtx(null); void supabase.auth.signOut() }
   const { session, profile, booting, error, tasks, reload, recovery, endRecovery } = useStore()
   const ruolo = useRuolo()
+  const firmaToken = /^\/firma\/([A-Za-z0-9_-]{40,50})$/.exec(useLocation().pathname)?.[1]
   const myOverdue = useMemo(() => {
     const today = todayISO()
     return tasks.filter(t => !t.done_at && t.due_date <= today && t.assignee_id === profile?.id).length
   }, [tasks, profile])
 
+  // pagina pubblica di firma: si apre dal link personale del paziente, senza account
+  if (firmaToken) return <Firma token={firmaToken} />
   if (!session) return booting ? <div className="spinner">Caricamento…</div> : <Login />
   if (recovery) {
     return (
@@ -97,7 +101,7 @@ export default function App() {
       <nav className="side">
         <div className="brand">Deal CRM</div>
         <div className="brand-sub">Sanità privata</div>
-        <div className="ctxbox" data-testid="ctx-attuale"><span>Contesto</span><b>{ctx.label}</b><button onClick={leave}>Cambia contesto</button></div>
+        <ContestoMenu ctx={ctx} onChoose={choose} />
         {b2c ? (
           <>
             <NavLink to="/home">Home</NavLink>
