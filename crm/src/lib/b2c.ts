@@ -64,8 +64,8 @@ export function useB2C() {
 export const euro = (v: number | null | undefined) => (v == null ? '' : v.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }))
 
 /** Righe di una tabella B2C limitate al progetto (o all'azienda, tramite le regole di accesso) del contesto scelto. */
-export function useRows<T>(table: string, cols: string, order: string, ascending = true) {
-  const [rows, setRows] = useState<T[]>([])
+export function useRows<T>(table: string, cols: string, order: string, ascending = true, initialRows: T[] = []): { rows: T[]; loading: boolean; err: string | null } {
+  const [rows, setRows] = useState<T[]>(initialRows)
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState<string | null>(null)
   const [sel] = useState(readSel)
@@ -79,4 +79,44 @@ export function useRows<T>(table: string, cols: string, order: string, ascending
     return () => { live = false }
   }, [table, cols, order, ascending, sel])
   return { rows, loading, err }
+}
+
+export const answered = (esito: string | null, dur: number | null) => (esito ? /rispost|answered|ok/i.test(esito) && !/senza|non|no_|miss|nessuna/i.test(esito) : (dur ?? 0) > 0)
+export const ms = (iso: string) => new Date(iso).getTime()
+export const dayKey = (iso: string) => new Date(iso).toLocaleDateString('sv-SE')
+export const giorni = (v: number) => `${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })} g`
+export function mediana(v: number[]): number | null {
+  if (!v.length) return null
+  const s = v.toSorted((a, b) => a - b), m = Math.floor(s.length / 2)
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
+}
+
+export interface StageEvent { id: string; lead_id: string; from_nome: string | null; to_nome: string | null; at: string; causa: string }
+export interface Appuntamento { id: string; lead_id: string | null; titolo: string; inizio: string; fine: string | null; stato: string; advisor: string | null; telefono: string | null }
+export interface Pagamento { id: string; lead_id: string | null; paziente: string; totale: number; incassato: number; residuo: number; data_firma: string | null }
+export interface Operatore { id: string; nome: string; email: string | null; alias: string[]; attivo: boolean }
+export const APP_COLS = 'id,lead_id,titolo,inizio,fine,stato,advisor,telefono'
+export const PAG_COLS = 'id,lead_id,paziente,totale,incassato,residuo,data_firma'
+
+/** Storico dei passaggi di stadio: le regole di accesso lo limitano alle aziende visibili. */
+export function useStageEvents(): StageEvent[] {
+  const [rows, setRows] = useState<StageEvent[]>([])
+  useEffect(() => {
+    let live = true
+    fetchAll<StageEvent>((x, y) => supabase.from('b2c_stage_events').select('id,lead_id,from_nome,to_nome,at,causa').order('at').order('id').range(x, y))
+      .then(r => { if (live) setRows(r) }, () => { /* lo storico è accessorio: la pagina resta utilizzabile */ })
+    return () => { live = false }
+  }, [])
+  return rows
+}
+
+/** Riporta a un solo nome le sigle con cui lo stesso operatore compare in lead, chiamate e agenda. */
+export function useOperatori() {
+  const d = useRows<Operatore>('b2c_operatori', 'id,nome,email,alias,attivo', 'nome')
+  const nomeDi = useMemo(() => {
+    const m = new Map<string, string>()
+    for (const o of d.rows) for (const k of [o.nome, o.email, ...o.alias]) if (k) m.set(k.trim().toLowerCase(), o.nome)
+    return (v: string | null | undefined) => (v?.trim() ? m.get(v.trim().toLowerCase()) ?? v.trim() : 'Non assegnato')
+  }, [d.rows])
+  return { operatori: d.rows, nomeDi }
 }

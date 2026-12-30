@@ -10,9 +10,9 @@ export default function B2CPagamenti() {
   const d = useRows<Pag>('b2c_pagamenti', 'id,paziente,stato,data_firma,totale,incassato,residuo,metodo,commissione,netto_incasso,data_incasso', 'data_firma', false)
   const [stato, setStato] = useState('')
   const [q, setQ] = useState('')
-  const stati = useMemo(() => [...new Set(d.rows.map(r => r.stato))].slice().sort(), [d.rows])
+  const stati = useMemo(() => [...new Set(d.rows.map(r => r.stato))].toSorted(), [d.rows])
   const rows = d.rows.filter(r => (!stato || r.stato === stato) && (!q.trim() || r.paziente.toLowerCase().includes(q.trim().toLowerCase())))
-  const sum = (f: (r: Pag) => number | null) => rows.reduce((a, r) => a + Number(f(r) ?? 0), 0)
+  const sum = (f: (r: Pag) => number | null) => rows.reduce((a, r) => a + (f(r) ?? 0), 0)
 
   return (
     <>
@@ -37,8 +37,8 @@ export default function B2CPagamenti() {
           <tbody>
             {rows.map(r => (
               <tr key={r.id}><td><b>{r.paziente}</b></td><td><span className={`badge ${cls(r.stato)}`}>{r.stato}</span></td><td className="nowrap">{dateIT(r.data_firma)}</td>
-                <td className="right num">{euro(Number(r.totale))}</td><td className="right num">{euro(Number(r.incassato))}</td><td className="right num">{euro(Number(r.residuo))}</td>
-                <td>{r.metodo ?? ''}</td><td className="right num">{r.commissione == null ? '' : euro(Number(r.commissione))}</td><td className="nowrap">{dateIT(r.data_incasso)}</td></tr>
+                <td className="right num">{euro(r.totale)}</td><td className="right num">{euro(r.incassato)}</td><td className="right num">{euro(r.residuo)}</td>
+                <td>{r.metodo ?? ''}</td><td className="right num">{r.commissione == null ? '' : euro(r.commissione)}</td><td className="nowrap">{dateIT(r.data_incasso)}</td></tr>
             ))}
             {!rows.length && <tr><td colSpan={9} className="empty">{d.loading ? 'Caricamento…' : 'Nessun pagamento.'}</td></tr>}
           </tbody>

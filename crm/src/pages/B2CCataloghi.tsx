@@ -6,7 +6,7 @@ import { euro, useRows } from '../lib/b2c'
 interface Prodotto { id: string; codice: string; nome: string; sede: string | null; tipologia: string | null; prezzo: number | null; prezzo_scontato: number | null; attivo: boolean }
 interface Medico { id: string; nome: string; telefono: string | null; attivo: boolean; durata_visita_min: number; gap_min: number; finestre_orarie: number }
 interface Template { id: string; titolo: string; nome_meta: string; stato: string | null; categoria: string | null; gruppo: string | null; invio: string | null; corpo: string | null }
-const uniq = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))].slice().sort()
+const uniq = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))].toSorted()
 
 export function B2CProdotti() {
   const d = useRows<Prodotto>('b2c_prodotti', 'id,codice,nome,sede,tipologia,prezzo,prezzo_scontato,attivo', 'nome')
@@ -28,7 +28,7 @@ export function B2CProdotti() {
         <table>
           <thead><tr><th>Codice</th><th>Nome</th><th>Sede</th><th>Tipologia</th><th className="right">Prezzo</th><th className="right">Scontato</th><th>Stato</th></tr></thead>
           <tbody>
-            {rows.map(r => <tr key={r.id}><td className="num small">{r.codice}</td><td><b>{r.nome}</b></td><td>{r.sede ?? ''}</td><td>{r.tipologia ?? ''}</td><td className="right num">{euro(r.prezzo == null ? null : Number(r.prezzo))}</td><td className="right num">{euro(r.prezzo_scontato == null ? null : Number(r.prezzo_scontato))}</td><td><span className={`badge ${r.attivo ? 'ok' : ''}`}>{r.attivo ? 'Attivo' : 'Non attivo'}</span></td></tr>)}
+            {rows.map(r => <tr key={r.id}><td className="num small">{r.codice}</td><td><b>{r.nome}</b></td><td>{r.sede ?? ''}</td><td>{r.tipologia ?? ''}</td><td className="right num">{euro(r.prezzo)}</td><td className="right num">{euro(r.prezzo_scontato)}</td><td><span className={`badge ${r.attivo ? 'ok' : ''}`}>{r.attivo ? 'Attivo' : 'Non attivo'}</span></td></tr>)}
             {!rows.length && <tr><td colSpan={7} className="empty">{d.loading ? 'Caricamento…' : 'Nessun prodotto.'}</td></tr>}
           </tbody>
         </table>

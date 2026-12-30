@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Head, Kpi } from '../components/ui'
 import { csvDownload, num } from '../lib/format'
-import { PERIODI, dt, mmss, nameOf, pct, since, useB2C } from '../lib/b2c'
+import { answered, PERIODI, dt, mmss, nameOf, pct, since, useB2C } from '../lib/b2c'
 
-const answered = (esito: string | null, dur: number | null) => (esito ? /rispost|answered|ok/i.test(esito) && !/senza|non|no_|miss|nessuna/i.test(esito) : (dur ?? 0) > 0)
 
 export default function B2CChiamate() {
   const d = useB2C()
@@ -11,7 +10,7 @@ export default function B2CChiamate() {
   const [agente, setAgente] = useState('')
   const [shown, setShown] = useState(100)
   const inPeriod = useMemo(() => { const t = since(periodo); return d.calls.filter(c => new Date(c.started_at).getTime() >= t) }, [d.calls, periodo])
-  const agenti = useMemo(() => [...new Set(inPeriod.map(c => c.agente ?? 'Non indicato'))].slice().sort(), [inPeriod])
+  const agenti = useMemo(() => [...new Set(inPeriod.map(c => c.agente ?? 'Non indicato'))].toSorted(), [inPeriod])
   const rows = inPeriod.filter(c => !agente || (c.agente ?? 'Non indicato') === agente)
   const risposte = rows.filter(c => answered(c.esito, c.duration_sec))
   const durata = risposte.reduce((a, c) => a + (c.duration_sec ?? 0), 0)

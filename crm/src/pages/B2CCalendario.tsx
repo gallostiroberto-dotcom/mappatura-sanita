@@ -25,7 +25,7 @@ export default function B2CCalendario() {
       if (vista === 'futuri') return k >= today
       return k >= today && t < now + Number(vista) * 864e5
     })
-    return vista === 'passati' ? r.slice().reverse() : r
+    return vista === 'passati' ? r.toReversed() : r
   }, [d.rows, vista, stato, today, now])
   const days = useMemo(() => { const m = new Map<string, App[]>(); for (const a of rows) { const k = dayKey(a.inizio); m.set(k, [...(m.get(k) ?? []), a]) } return [...m] }, [rows])
   const futuri = d.rows.filter(a => dayKey(a.inizio) >= today && a.stato !== 'cancelled')

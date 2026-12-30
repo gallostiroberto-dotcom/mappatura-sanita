@@ -10,6 +10,10 @@ import Automazioni from './pages/Automazioni'
 import B2CCalendario from './pages/B2CCalendario'
 import { B2CMedici, B2CProdotti, B2CTemplate } from './pages/B2CCataloghi'
 import B2CChiamate from './pages/B2CChiamate'
+import B2CHome from './pages/B2CHome'
+import B2COperatori from './pages/B2COperatori'
+import B2CPipelineSquadre from './pages/B2CPipelineSquadre'
+import B2CTempi from './pages/B2CTempi'
 import B2CContatti from './pages/B2CContatti'
 import B2CPagamenti from './pages/B2CPagamenti'
 import B2CStats from './pages/B2CStats'
@@ -24,8 +28,11 @@ import Scheda from './pages/Scheda'
 import Strutture from './pages/Strutture'
 
 const CTX_KEY = 'crm_ctx'
+function isContesto(v: unknown): v is Contesto {
+  return typeof v === 'object' && v !== null && 'mode' in v && (v.mode === 'b2b' || v.mode === 'b2c') && 'azienda' in v && typeof v.azienda === 'string' && 'progetto' in v && typeof v.progetto === 'string' && 'label' in v && typeof v.label === 'string'
+}
 function readCtx(): Contesto | null {
-  try { const v = JSON.parse(sessionStorage.getItem(CTX_KEY) ?? 'null') as Contesto | null; return v && (v.mode === 'b2b' || v.mode === 'b2c') ? v : null } catch { return null }
+  try { const v: unknown = JSON.parse(sessionStorage.getItem(CTX_KEY) ?? 'null'); return isContesto(v) ? v : null } catch { return null }
 }
 
 export default function App() {
@@ -35,7 +42,7 @@ export default function App() {
   const choose = (c: Contesto) => {
     sessionStorage.setItem(CTX_KEY, JSON.stringify(c))
     if (c.mode === 'b2c') localStorage.setItem('b2c_sel', JSON.stringify({ azienda: c.azienda, progetto: c.progetto }))
-    setCtx(c); navigate(c.mode === 'b2c' ? '/lead' : '/')
+    setCtx(c); void navigate(c.mode === 'b2c' ? '/home' : '/')
   }
   const leave = () => { sessionStorage.removeItem(CTX_KEY); setCtx(null) }
   const signOut = () => { sessionStorage.removeItem(CTX_KEY); setCtx(null); void supabase.auth.signOut() }
@@ -79,6 +86,7 @@ export default function App() {
         <div className="ctxbox" data-testid="ctx-attuale"><span>Contesto</span><b>{ctx.label}</b><button onClick={leave}>Cambia contesto</button></div>
         {b2c ? (
           <>
+            <NavLink to="/home">Home</NavLink>
             <div className="navsec">Operatività</div>
             <NavLink to="/lead">Lead</NavLink>
             <NavLink to="/chiamate">Chiamate</NavLink>
@@ -88,7 +96,10 @@ export default function App() {
             <div className="navsec">Analisi</div>
             <NavLink to="/vinti">Vinti</NavLink>
             <NavLink to="/pagamenti">Pagamenti</NavLink>
+            <NavLink to="/pipeline-squadre">Pipeline squadre</NavLink>
             <NavLink to="/stats">Stats</NavLink>
+            <NavLink to="/tempi">Tempi conversione</NavLink>
+            <NavLink to="/operatori">Operatori</NavLink>
             <div className="navsec">Sistema</div>
             <NavLink to="/template">Template</NavLink>
             <NavLink to="/prodotti">Prodotti</NavLink>
@@ -116,6 +127,10 @@ export default function App() {
         {error && <div className="banner">Errore: {error}</div>}
         {b2c ? (
           <Routes>
+            <Route path="/home" element={<B2CHome />} />
+            <Route path="/pipeline-squadre" element={<B2CPipelineSquadre />} />
+            <Route path="/tempi" element={<B2CTempi />} />
+            <Route path="/operatori" element={<B2COperatori />} />
             <Route path="/lead" element={<Lead key={`${ctx.azienda}|${ctx.progetto}`} />} />
             <Route path="/chiamate" element={<B2CChiamate />} />
             <Route path="/contatti" element={<B2CContatti />} />
@@ -127,7 +142,7 @@ export default function App() {
             <Route path="/prodotti" element={<B2CProdotti />} />
             <Route path="/medici" element={<B2CMedici />} />
             <Route path="/impostazioni" element={<Impostazioni />} />
-            <Route path="*" element={<Navigate to="/lead" replace />} />
+            <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         ) : (
           <Routes>

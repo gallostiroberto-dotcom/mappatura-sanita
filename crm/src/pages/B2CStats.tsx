@@ -7,13 +7,14 @@ import { LEAD_SOURCES } from '../lib/types'
 export default function B2CStats() {
   const d = useB2C()
   const [periodo, setPeriodo] = useState('30')
+  const [now] = useState(() => Date.now())
   const t = useMemo(() => since(periodo), [periodo])
   const leadP = useMemo(() => d.leads.filter(l => new Date(l.created_at).getTime() >= t), [d.leads, t])
   const callP = useMemo(() => d.calls.filter(c => new Date(c.started_at).getTime() >= t), [d.calls, t])
   const isWon = (id: string | null) => !!d.stageById.get(id ?? '')?.is_won
   const isLost = (id: string | null) => !!d.stageById.get(id ?? '')?.is_lost
   const won = d.leads.filter(l => isWon(l.stage_id)).length, lost = d.leads.filter(l => isLost(l.stage_id)).length
-  const richiami = d.leads.filter(l => l.next_call_at && new Date(l.next_call_at).getTime() >= Date.now()).length
+  const richiami = d.leads.filter(l => l.next_call_at && new Date(l.next_call_at).getTime() >= now).length
 
   const perStadio = useMemo(() => {
     const n = new Map<string, number>()
@@ -24,7 +25,7 @@ export default function B2CStats() {
   const perFonte = useMemo(() => {
     const n = new Map<string, number>()
     for (const l of leadP) { const k = LEAD_SOURCES[l.source] ?? l.source; n.set(k, (n.get(k) ?? 0) + 1) }
-    return [...n].map(([label, value]) => ({ label, value })).slice().sort((a, b) => b.value - a.value)
+    return [...n].map(([label, value]) => ({ label, value })).toSorted((a, b) => b.value - a.value)
   }, [leadP])
   const perOperatore = useMemo(() => {
     const m = new Map<string, { tot: number; won: number; lost: number }>()
@@ -33,7 +34,7 @@ export default function B2CStats() {
       r.tot++; if (d.stageById.get(l.stage_id ?? '')?.is_won) r.won++; if (d.stageById.get(l.stage_id ?? '')?.is_lost) r.lost++
       m.set(k, r)
     }
-    return [...m].map(([nome, r]) => ({ nome, ...r })).slice().sort((a, b) => b.tot - a.tot)
+    return [...m].map(([nome, r]) => ({ nome, ...r })).toSorted((a, b) => b.tot - a.tot)
   }, [d.leads, d.stageById])
 
   return (
