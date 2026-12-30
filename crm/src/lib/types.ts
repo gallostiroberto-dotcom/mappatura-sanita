@@ -95,7 +95,7 @@ export interface StageChange { id: number; company_id: string; from_stage: strin
 
 export interface LeadStage { id: string; progetto_id: string; nome: string; ordine: number; colore: string; is_won: boolean; is_lost: boolean; is_pool: boolean }
 export interface StageEvent { id: string; lead_id: string; from_nome: string | null; to_nome: string | null; at: string; by_user: string | null; causa: string }
-export const LEAD_SOURCES: Record<string, string> = { meta: 'Meta', google: 'Google Ads', web: 'Sito web', n8n: 'n8n', telefono: 'Telefono', manuale: 'Manuale', altro: 'Altro' }
+export const LEAD_SOURCES: Record<string, string> = { meta: 'Meta', google: 'Google Ads', web: 'Sito web', n8n: 'n8n', telefono: 'Telefono', manuale: 'Manuale', whatsapp: 'WhatsApp', altro: 'Altro' }
 
 export interface Lead {
   id: string

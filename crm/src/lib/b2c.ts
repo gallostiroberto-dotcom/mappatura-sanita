@@ -16,7 +16,7 @@ export function since(periodo: string): number {
   return periodo === 'sempre' ? 0 : Date.now() - Number(periodo) * 864e5
 }
 
-function readSel(): { azienda: string; progetto: string } {
+export function readSel(): { azienda: string; progetto: string } {
   try {
     const v: unknown = JSON.parse(localStorage.getItem('b2c_sel') ?? '')
     if (typeof v === 'object' && v !== null && 'azienda' in v && 'progetto' in v && typeof v.azienda === 'string' && typeof v.progetto === 'string') return { azienda: v.azienda, progetto: v.progetto }

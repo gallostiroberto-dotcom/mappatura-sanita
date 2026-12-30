@@ -7,7 +7,9 @@ import PasswordForm from './components/PasswordForm'
 import Agenda from './pages/Agenda'
 import Analytics from './pages/Analytics'
 import Automazioni from './pages/Automazioni'
+import B2CAutomatismi from './pages/B2CAutomatismi'
 import B2CCalendario from './pages/B2CCalendario'
+import B2CChat from './pages/B2CChat'
 import { B2CMedici, B2CProdotti, B2CTemplate } from './pages/B2CCataloghi'
 import B2CChiamate from './pages/B2CChiamate'
 import B2CHome from './pages/B2CHome'
@@ -88,6 +90,7 @@ export default function App() {
           <>
             <NavLink to="/home">Home</NavLink>
             <div className="navsec">Operatività</div>
+            <NavLink to="/chat">Chat</NavLink>
             <NavLink to="/lead">Lead</NavLink>
             <NavLink to="/chiamate">Chiamate</NavLink>
             <NavLink to="/calendario">Calendario</NavLink>
@@ -101,6 +104,7 @@ export default function App() {
             <NavLink to="/tempi">Tempi conversione</NavLink>
             <NavLink to="/operatori">Operatori</NavLink>
             <div className="navsec">Sistema</div>
+            <NavLink to="/automatismi">Automatismi</NavLink>
             <NavLink to="/template">Template</NavLink>
             <NavLink to="/prodotti">Prodotti</NavLink>
             <NavLink to="/medici">Medici</NavLink>
@@ -128,6 +132,8 @@ export default function App() {
         {b2c ? (
           <Routes>
             <Route path="/home" element={<B2CHome />} />
+            <Route path="/chat" element={<B2CChat />} />
+            <Route path="/automatismi" element={<B2CAutomatismi />} />
             <Route path="/pipeline-squadre" element={<B2CPipelineSquadre />} />
             <Route path="/tempi" element={<B2CTempi />} />
             <Route path="/operatori" element={<B2COperatori />} />
