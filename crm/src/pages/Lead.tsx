@@ -207,7 +207,7 @@ export default function LeadPage() {
           {prStages.map(st => {
             const col = list.filter(l => l.stage_id === st.id), limit = more[st.id] ?? CARDS
             return (
-              <section key={st.id} className={`col ${over === st.id ? 'over' : ''}`} aria-label={st.nome}
+              <section key={st.id} className={`col ${over === st.id ? 'over' : ''}`} aria-label={st.nome} style={{ borderTopColor: st.colore }}
                 onDragOver={e => { if (s.canWrite) { e.preventDefault(); setOver(st.id) } }} onDragLeave={() => setOver(o => (o === st.id ? null : o))}
                 onDrop={e => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData('text/plain'); if (id && leads.find(l => l.id === id)?.stage_id !== st.id) void patch(id, { stage_id: st.id }) }}>
                 <div className="col-h"><span style={{ display: 'flex', alignItems: 'center' }}><span className="dot" style={{ background: st.colore }} />{st.nome}</span><span>{num(col.length)}</span></div>

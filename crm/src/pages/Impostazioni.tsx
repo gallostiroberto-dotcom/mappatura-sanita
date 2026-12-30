@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AziendeB2C from '../components/AziendeB2C'
 import Integrazioni from '../components/Integrazioni'
+import MetaPagine from '../components/MetaPagine'
 import PasswordForm from '../components/PasswordForm'
 import { Head } from '../components/ui'
 import { num } from '../lib/format'
@@ -128,6 +129,7 @@ export default function Impostazioni() {
         <PasswordForm />
       </div>
       {s.isAdmin && <AziendeB2C onChange={() => setB2cVersion(v => v + 1)} />}
+      {s.isAdmin && <MetaPagine refresh={b2cVersion} />}
       {s.isAdmin && <Integrazioni refresh={b2cVersion} />}
       {s.isAdmin && (
         <div className="grid g2">

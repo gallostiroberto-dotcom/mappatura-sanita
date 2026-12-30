@@ -65,7 +65,7 @@ export default function App() {
   const b2c = ctx.mode === 'b2c'
 
   return (
-    <div className="shell">
+    <div className={b2c ? 'shell b2c' : 'shell'}>
       <nav className="side">
         <div className="brand">Deal CRM</div>
         <div className="brand-sub">Sanità privata</div>
