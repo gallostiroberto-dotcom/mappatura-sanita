@@ -5,6 +5,7 @@ import { PAG_COLS, euro, giorni, mediana, ms, nameOf, useB2C, useRows, useStageE
 import { LEAD_SOURCES } from '../lib/types'
 
 const FASCE: [string, number][] = [['Entro 7 giorni', 7], ['8-14 giorni', 14], ['15-30 giorni', 30], ['31-60 giorni', 60], ['61-90 giorni', 90], ['Oltre 90 giorni', Infinity]]
+const ore = (h: number) => (h < 48 ? `${h.toLocaleString('it-IT', { maximumFractionDigits: 1 })} ore` : giorni(h / 24))
 
 export default function B2CTempi() {
   const d = useB2C()
@@ -29,7 +30,6 @@ export default function B2CTempi() {
   const primo = useMemo(() => d.leads.filter(l => l.first_contact_at).map(l => (ms(l.first_contact_at ?? '') - ms(l.created_at)) / 36e5).filter(h => h >= 0), [d.leads])
   const medPrimo = mediana(primo)
   const fasce = FASCE.map(([label, max], i) => ({ label, value: gg.filter(v => v <= max && v > (i ? FASCE[i - 1][1] : -1)).length }))
-  const ore = (h: number) => (h < 48 ? `${h.toLocaleString('it-IT', { maximumFractionDigits: 1 })} ore` : giorni(h / 24))
 
   return (
     <>
