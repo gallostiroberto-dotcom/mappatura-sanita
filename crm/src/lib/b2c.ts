@@ -4,7 +4,7 @@ import type { Lead, LeadCall, LeadStage } from './types'
 
 const COLS = 'id,nome,cognome,telefono,email,sede,citta,prestazione,messaggio,source,campagna,form,stato,stage_id,owner_id,operatore,tag,next_call_at,note,consenso_privacy,consenso_marketing,first_contact_at,created_at,azienda_id,progetto_id'
 export const PERIODI: [string, string][] = [['sempre', 'Sempre'], ['oggi', 'Oggi'], ['7', 'Ultimi 7 giorni'], ['30', 'Ultimi 30 giorni'], ['90', 'Ultimi 90 giorni'], ['mese', 'Questo mese']]
-export const nameOf = (l: Lead) => [l.nome, l.cognome].filter(Boolean).join(' ') || l.telefono || l.email || 'Senza nome'
+export const nameOf = (l: Pick<Lead, 'nome' | 'cognome' | 'telefono' | 'email'>) => [l.nome, l.cognome].filter(Boolean).join(' ') || l.telefono || l.email || 'Senza nome'
 export const dt = (iso: string) => new Date(iso).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
 export const mmss = (s: number | null) => (s == null ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
 export const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toLocaleString('it-IT', { maximumFractionDigits: 1 })}%` : 'n.d.')

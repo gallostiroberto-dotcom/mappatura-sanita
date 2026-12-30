@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Head } from '../components/ui'
 import { dt, readSel } from '../lib/b2c'
+import { formStrings } from '../lib/forms'
 import { useStore } from '../lib/store'
 import { supabase, SUPABASE_URL } from '../lib/supabase'
 
@@ -13,6 +14,20 @@ const WEBHOOK = `${SUPABASE_URL}/functions/v1/whatsapp`
 const RITARDI: [number, string][] = [[0, 'Subito'], [5, 'Dopo 5 minuti'], [60, 'Dopo 1 ora'], [1440, 'Dopo 1 giorno'], [2880, 'Dopo 2 giorni'], [4320, 'Dopo 3 giorni'], [10080, 'Dopo 7 giorni']]
 const ritardo = (m: number) => RITARDI.find(r => r[0] === m)?.[1] ?? `Dopo ${m} minuti`
 const STATI: Record<string, [string, string]> = { attesa: ['In attesa', 'warn'], in_corso: ['In corso', 'warn'], inviato: ['Inviato', 'ok'], saltato: ['Saltato', ''], errore: ['Errore', 'late'] }
+
+function isCoda(v: unknown): v is Coda {
+  if (typeof v !== 'object' || v === null) return false
+  const leads: unknown = 'leads' in v ? v.leads : undefined
+  return 'id' in v && typeof v.id === 'string'
+    && 'regola_id' in v && typeof v.regola_id === 'string'
+    && 'esegui_at' in v && typeof v.esegui_at === 'string'
+    && 'stato' in v && typeof v.stato === 'string'
+    && 'esito' in v && (typeof v.esito === 'string' || v.esito === null)
+    && (leads === null || (typeof leads === 'object' && leads !== null
+      && 'nome' in leads && (typeof leads.nome === 'string' || leads.nome === null)
+      && 'cognome' in leads && (typeof leads.cognome === 'string' || leads.cognome === null)))
+}
+function isCodaList(v: unknown): v is Coda[] { return Array.isArray(v) && v.every(isCoda) }
 
 export default function B2CAutomatismi() {
   const { profile } = useStore()
@@ -36,24 +51,24 @@ export default function B2CAutomatismi() {
     ])
     const e = n.error ?? r.error ?? c.error ?? s.error ?? t.error
     setErr(e ? e.message : null)
-    setNumeri(n.data ?? []); setRegole(r.data ?? []); setCoda((c.data ?? []) as unknown as Coda[]); setStadi(s.data ?? []); setTpl(t.data ?? [])
+    setNumeri(n.data ?? []); setRegole(r.data ?? []); setCoda(isCodaList(c.data) ? c.data : []); setStadi(s.data ?? []); setTpl(t.data ?? [])
   }, [sel])
   useEffect(() => { void load() }, [load])
   const fail = (e: { message: string; code?: string } | null, dup: string) => { if (e) setErr(e.code === '23505' ? dup : e.message); else void load() }
 
   async function addNumero(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(null)
-    const el = e.currentTarget, d = new FormData(el)
-    const phone_number_id = String(d.get('pnid') ?? '').trim()
+    const el = e.currentTarget, d = formStrings(el)
+    const phone_number_id = (d['pnid'] ?? '').trim()
     if (!/^\d{5,25}$/.test(phone_number_id)) return setErr("L'identificativo del numero (Phone Number ID) è composto da sole cifre.")
-    const { error } = await supabase.from('b2c_wa_numeri').insert({ phone_number_id, progetto_id: sel.progetto, nome: String(d.get('nome') ?? '').trim(), numero: String(d.get('numero') ?? '').trim() || null, booking_url: String(d.get('booking') ?? '').trim() || null })
+    const { error } = await supabase.from('b2c_wa_numeri').insert({ phone_number_id, progetto_id: sel.progetto, nome: (d['nome'] ?? '').trim(), numero: (d['numero'] ?? '').trim() || null, booking_url: (d['booking'] ?? '').trim() || null })
     if (!error) el.reset()
     fail(error, 'Questo numero è già abbinato a un progetto.')
   }
   async function addRegola(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(null)
-    const el = e.currentTarget, d = new FormData(el)
-    const { error } = await supabase.from('b2c_wa_regole').insert({ progetto_id: sel.progetto, nome: String(d.get('nome') ?? '').trim(), stage_id: String(d.get('stage') ?? ''), template_id: String(d.get('template') ?? ''), ritardo_min: Number(d.get('ritardo') ?? 0), richiede_consenso: d.get('consenso') === 'on' })
+    const el = e.currentTarget, d = formStrings(el)
+    const { error } = await supabase.from('b2c_wa_regole').insert({ progetto_id: sel.progetto, nome: (d['nome'] ?? '').trim(), stage_id: d['stage'] ?? '', template_id: d['template'] ?? '', ritardo_min: Number(d['ritardo'] ?? 0), richiede_consenso: d['consenso'] === 'on' })
     if (!error) el.reset()
     fail(error, 'Regola già presente.')
   }
