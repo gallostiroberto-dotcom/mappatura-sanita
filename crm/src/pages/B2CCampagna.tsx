@@ -5,18 +5,18 @@ import { dt } from '../lib/b2c'
 import { CAMPI_BRIEF, ESITI, STATI_CAMP, briefDi, clsCamp, clsEsito, leggiConformita, leggiPiano, leggiRilievi } from '../lib/campagne'
 import { euro } from '../lib/b2c'
 import { formStrings } from '../lib/forms'
-import { funzione, strDi } from '../lib/preventivi'
+import { funzione, isRec, strDi } from '../lib/preventivi'
 import { supabase } from '../lib/supabase'
 
 interface Camp { id: string; nome: string; stato: string; brief: unknown; piano: unknown; conformita: unknown; approvata_at: string | null }
-interface Variante { id: string; ordine: number; formato: string; angolo: string; titolo: string; testo: string; descrizione: string; cta: string; prompt_immagine: string; script_video: string; esito_conformita: string | null; rilievi: unknown; stato: string }
+interface Variante { id: string; ordine: number; formato: string; angolo: string; titolo: string; testo: string; descrizione: string; cta: string; prompt_immagine: string; script_video: string; esito_conformita: string | null; rilievi: unknown; stato: string; immagine_path: string | null }
 interface Evento { id: string; agente: string; esito: string; dettaglio: string | null; at: string }
 const PASSI: [string, string, string][] = [
   ['strategia', '1. Strategia', 'Legge il brief e prepara piano, pubblico, budget, modulo contatti e angoli di comunicazione.'],
   ['testi', '2. Annunci', 'Scrive gli annunci statici e video con la descrizione delle immagini e gli script.'],
   ['conformita', '3. Conformità', 'Controlla ogni annuncio rispetto alle regole sulla pubblicità sanitaria e alle regole di Meta.'],
 ]
-const AGENTI: Record<string, string> = { strategia: 'Strategia', testi: 'Annunci', conformita: 'Conformità', approvazione: 'Approvazione' }
+const AGENTI: Record<string, string> = { strategia: 'Strategia', testi: 'Annunci', conformita: 'Conformità', approvazione: 'Approvazione', immagine: 'Immagine' }
 
 /** Una campagna: brief, lavoro degli agenti un passo alla volta, scelta degli annunci e approvazione finale di una persona. */
 export default function B2CCampagna() {
@@ -28,15 +28,22 @@ export default function B2CCampagna() {
   const [pronto, setPronto] = useState(false)
   const [inCorso, setInCorso] = useState<string | null>(null)
   const [modifica, setModifica] = useState<string | null>(null)
+  const [link, setLink] = useState<Record<string, string>>({})
+  const [disegno, setDisegno] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ err: boolean; text: string } | null>(null)
 
   const carica = useCallback(async () => {
     const [a, b, e] = await Promise.all([
       supabase.from('b2c_campagne').select('id,nome,stato,brief,piano,conformita,approvata_at').eq('id', id).maybeSingle<Camp>(),
-      supabase.from('b2c_campagna_varianti').select('id,ordine,formato,angolo,titolo,testo,descrizione,cta,prompt_immagine,script_video,esito_conformita,rilievi,stato').eq('campagna_id', id).order('ordine').returns<Variante[]>(),
+      supabase.from('b2c_campagna_varianti').select('id,ordine,formato,angolo,titolo,testo,descrizione,cta,prompt_immagine,script_video,esito_conformita,rilievi,stato,immagine_path').eq('campagna_id', id).order('ordine').returns<Variante[]>(),
       supabase.from('b2c_campagna_eventi').select('id,agente,esito,dettaglio,at').eq('campagna_id', id).order('at', { ascending: false }).limit(12).returns<Evento[]>(),
     ])
     setC(a.data ?? null); setVarianti(b.data ?? []); setEventi(e.data ?? []); setPronto(true)
+    if ((b.data ?? []).some(v => v.immagine_path)) {
+      const r = await funzione('campagne-immagini', { id, azione: 'link' })
+      const l = r.dati['link']
+      if (r.ok && isRec(l)) setLink(Object.fromEntries(Object.entries(l).filter((x): x is [string, string] => typeof x[1] === 'string')))
+    }
   }, [id])
   useEffect(() => { let live = true; void Promise.resolve().then(() => { if (live) void carica() }); return () => { live = false } }, [carica])
 
@@ -48,6 +55,13 @@ export default function B2CCampagna() {
     setMsg(ok ? (avviso ? { err: true, text: avviso } : { err: false, text: 'Passo completato.' }) : { err: true, text: strDi(dati, 'error') || 'Passo non riuscito.' })
     void carica()
   }
+  async function genera(v: Variante, formato: string) {
+    setDisegno(v.id); setMsg(null)
+    const { ok, dati } = await funzione('campagne-immagini', { id: v.id, azione: 'genera', formato })
+    setDisegno(null)
+    setMsg(ok ? { err: false, text: `Immagine dell'annuncio ${v.ordine} generata: guardala prima di scegliere l'annuncio.` } : { err: true, text: strDi(dati, 'error') || 'Immagine non generata.' })
+    void carica()
+  }
   async function scegli(v: Variante, stato: string) {
     const { error } = await supabase.from('b2c_campagna_varianti').update({ stato }).eq('id', v.id)
     if (error) setMsg({ err: true, text: error.message })
@@ -56,7 +70,7 @@ export default function B2CCampagna() {
   async function salvaVariante(e: FormEvent<HTMLFormElement>, v: Variante) {
     e.preventDefault()
     const f = formStrings(e.currentTarget)
-    const { error } = await supabase.from('b2c_campagna_varianti').update({ titolo: f['titolo'] ?? '', testo: f['testo'] ?? '', descrizione: f['descrizione'] ?? '' }).eq('id', v.id)
+    const { error } = await supabase.from('b2c_campagna_varianti').update({ titolo: f['titolo'] ?? '', testo: f['testo'] ?? '', descrizione: f['descrizione'] ?? '', prompt_immagine: f['prompt_immagine'] ?? '' }).eq('id', v.id)
     setMsg(error ? { err: true, text: error.message } : { err: false, text: 'Annuncio modificato: ripeti il controllo di conformità prima di approvare.' })
     if (!error) setModifica(null)
     void carica()
@@ -150,6 +164,7 @@ export default function B2CCampagna() {
                   <label>Titolo<input name="titolo" defaultValue={v.titolo} required maxLength={60} /></label>
                   <label>Testo<textarea name="testo" defaultValue={v.testo} required rows={6} maxLength={900} /></label>
                   <label>Descrizione<input name="descrizione" defaultValue={v.descrizione} maxLength={60} /></label>
+                  <label>Descrizione dell'immagine<textarea name="prompt_immagine" defaultValue={v.prompt_immagine} rows={4} maxLength={1500} /></label>
                   <div className="row"><button className="btn sm">Salva</button><button type="button" className="btn ghost sm" onClick={() => setModifica(null)}>Annulla</button></div>
                 </form>
               ) : (
@@ -158,6 +173,13 @@ export default function B2CCampagna() {
                   <p className="camp-testo">{v.testo}</p>
                   <p className="small muted">{v.descrizione}{v.cta ? ` · pulsante: ${v.cta}` : ''}</p>
                   <h3>Immagine</h3><p className="small">{v.prompt_immagine}</p>
+                  {link[v.id] && <img className="camp-img" src={link[v.id]} alt={`Immagine dell'annuncio ${v.ordine}`} data-testid="camp-img" />}
+                  {!chiusa && (
+                    <form className="row" style={{ marginBottom: 10 }} onSubmit={e => { e.preventDefault(); void genera(v, formStrings(e.currentTarget)['formato'] ?? 'quadrato') }}>
+                      <select name="formato" aria-label="Formato dell'immagine" defaultValue="quadrato"><option value="quadrato">Quadrata (feed)</option><option value="verticale">Verticale (storie e reel)</option><option value="orizzontale">Orizzontale</option></select>
+                      <button className="btn ghost sm" disabled={disegno !== null}>{disegno === v.id ? 'Generazione, circa un minuto…' : v.immagine_path ? 'Rigenera immagine' : 'Genera immagine'}</button>
+                    </form>
+                  )}
                   {v.script_video && <><h3>Script del video</h3><p className="small camp-testo">{v.script_video}</p></>}
                 </>
               )}
