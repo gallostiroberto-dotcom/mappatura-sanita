@@ -103,7 +103,8 @@ export default function Integrazioni({ refresh = 0 }: { refresh?: number }) {
       <ul className="small muted" style={{ paddingLeft: 18, marginBottom: 0 }}>
         <li><b>Google Ads</b>: nel modulo per i lead, sezione "Consegna lead tramite webhook", inserire come URL l'indirizzo con ?type=lead e come chiave la chiave generata.</li>
         <li><b>Meta Lead Ads</b>: Meta consegna solo l'identificativo del lead; usare in n8n il nodo "Facebook Lead Ads Trigger" seguito da una richiesta HTTP a questo indirizzo.</li>
-        <li><b>Centralino</b>: configurare il webhook di fine chiamata; se la registrazione arriva dopo, inviare di nuovo lo stesso call_id con recording_url.</li>
+        <li><b>Aircall</b>: in Integrations → Webhook creare un webhook con l'indirizzo seguito da ?key=LA_CHIAVE (Aircall non invia intestazioni personalizzate) e attivare l'evento call.ended. Il formato di Aircall viene riconosciuto in automatico.</li>
+        <li><b>Altro centralino</b>: configurare il webhook di fine chiamata; se la registrazione arriva dopo, inviare di nuovo lo stesso call_id con recording_url.</li>
         <li>Ogni chiave appartiene a un progetto: i lead e le chiamate che la usano entrano in quel progetto e sono visibili solo agli utenti dell'azienda.</li>
         <li>Le chiamate vengono abbinate al lead tramite il numero di telefono; un numero sconosciuto crea un nuovo lead con fonte "Telefono".</li>
       </ul>

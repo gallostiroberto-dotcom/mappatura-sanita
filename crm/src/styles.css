@@ -149,3 +149,12 @@ td.right, th.right { text-align: right; }
 .drawer audio { width: 100%; margin-top: 6px; }
 pre.code { background: #0f1b33; color: #dbe6fb; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; }
 @media (max-width: 900px) { .navsec { display: none; } }
+
+/* scelta del contesto di lavoro */
+.ctx { display: grid; gap: 6px; text-align: left; padding: 18px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); font: inherit; cursor: pointer; color: var(--ink); }
+.ctx:hover, .ctx:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+.ctx b { font-size: 20px; } .ctx span { color: var(--ink-2); font-size: 13px; line-height: 1.4; }
+.ctxbox { margin: 10px 0 8px; padding: 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; display: grid; gap: 3px; }
+.ctxbox span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #7f90ae; font-weight: 700; }
+.ctxbox b { color: #fff; font-size: 13px; }
+.ctxbox button { justify-self: start; margin-top: 4px; background: none; border: 0; padding: 0; color: #9db8e6; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }

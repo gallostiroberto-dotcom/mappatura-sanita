@@ -82,6 +82,25 @@ async function handleLead(b: Obj, key: Key) {
   return json(200, { ok: true, lead_id: data.id })
 }
 
+/** Converte l'evento webhook di Aircall (resource "call") nel formato comune delle chiamate. */
+function fromAircall(b: Obj): Obj | null {
+  const d = b.data as Obj | undefined
+  if (b.resource !== 'call' || !d || typeof d !== 'object') return null
+  const user = (d.user ?? {}) as Obj
+  const ts = Number(d.started_at)
+  return {
+    direction: d.direction === 'inbound' ? 'in' : 'out',
+    telefono: d.raw_digits,
+    started_at: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString() : undefined,
+    duration_sec: d.duration,
+    esito: d.answered_at ? 'Risposta' : str(d.missed_call_reason) ?? 'Nessuna risposta',
+    recording_url: str(d.recording, 1000) ?? str(d.voicemail, 1000),
+    provider: 'aircall',
+    call_id: d.id != null ? `aircall-${d.id}` : undefined,
+    agente: user.name ?? user.email,
+  }
+}
+
 async function handleCall(b: Obj, key: Key) {
   const dirRaw = (str(b.direction ?? b.direzione) ?? '').toLowerCase()
   const direction = dirRaw.startsWith('in') || dirRaw.startsWith('entr') ? 'in' : 'out'
@@ -139,6 +158,15 @@ Deno.serve(async req => {
   const key: Key & { id: string } = { ...row, azienda_id }
   delete body.google_key
   await db.from('integration_keys').update({ last_used_at: new Date().toISOString() }).eq('id', key.id)
+
+  // Aircall: si registrano solo le chiamate concluse; gli altri eventi e i numeri anonimi ricevono 200,
+  // perché Aircall disattiva il webhook dopo errori ripetuti.
+  if (body.resource === 'call' && body.data) {
+    const call = fromAircall(body)
+    if (body.event !== 'call.ended' || !call || !normPhone(str(call.telefono))) return json(200, { ok: true, ignored: true })
+    return handleCall(call, key)
+  }
+  if (typeof body.resource === 'string' && typeof body.event === 'string' && body.data) return json(200, { ok: true, ignored: true })
 
   const type = url.searchParams.get('type') ?? (body.recording_url || body.call_id || body.duration != null || body.duration_sec != null ? 'call' : 'lead')
   return type === 'call' ? handleCall(body, key) : handleLead(body, key)
