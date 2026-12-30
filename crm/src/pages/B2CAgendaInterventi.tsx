@@ -133,7 +133,7 @@ export default function B2CAgendaInterventi() {
   const futuri = useMemo(() => interventi.filter(i => i.stato !== 'annullato' && Date.parse(i.fine) > adesso), [interventi, adesso])
   const inConflitto = useMemo(() => new Set(futuri.filter(i => conflitti([...futuri, ...advisor.occupati], i).length).map(i => i.id)), [futuri, advisor.occupati])
 
-  const puoScrivere = ruolo.scrive && !sync && !!sel.progetto
+  const puoScrivere = ruolo.scrive && !!sel.progetto
   const cur = interventi.find(i => i.id === open) ?? null
   const ultimoGiorno = vista === 'mese' ? griglia(giorno).at(-1) ?? giorno : vista === 'settimana' ? piu(lunedi(giorno), 6) : giorno
   const prossimo = lista.find(i => i.stato !== 'annullato' && Date.parse(i.fine) > adesso && dayKey(i.inizio) > ultimoGiorno)
@@ -147,7 +147,7 @@ export default function B2CAgendaInterventi() {
         {puoScrivere && <button className="btn" onClick={() => { setOpen(null); setNuovo(`${giorno}T09:00`) }}>Nuova prenotazione</button>}
       </Head>
       {err && <div className="banner">Errore: {err}</div>}
-      <StatoSync sync={sync} adesso={adesso} />
+      <StatoSync sync={sync} adesso={adesso} interventi={interventi} onOpen={comuni.onOpen} />
       {inConflitto.size > 0 && (
         <div className="banner warn">Sovrapposizioni da risolvere: {futuri.filter(i => inConflitto.has(i.id)).map((i, k) => <span key={i.id}>{k > 0 && ', '}<button className="linkbtn" onClick={() => { setGiorno(dayKey(i.inizio)); comuni.onOpen(i.id) }}>{i.paziente ?? 'Senza nome'} {data(dayKey(i.inizio)).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</button></span>)}.</div>
       )}
@@ -170,7 +170,7 @@ export default function B2CAgendaInterventi() {
       {vista === 'mese'
         ? <Mese {...comuni} giorno={giorno} onGiorno={g => { setGiorno(g); setVista('giorno') }} />
         : <Orario {...comuni} giorni={giorni} onNuovo={puoScrivere ? inizio => { setOpen(null); setNuovo(inizio) } : null} />}
-      {(cur || nuovo) && <InterventoScheda key={open ?? nuovo} intervento={cur} iniziale={nuovo ?? undefined} progetto={sel.progetto} tutti={interventi} advisor={advisor} finanza={ruolo.finanza} bloccato={!!sync} adesso={adesso} scrive={ruolo.scrive} gestisce={ruolo.gestisce} elenchi={elenchi} onClose={chiudi} onSaved={() => { chiudi(); reload() }} />}
+      {(cur || nuovo) && <InterventoScheda key={open ?? nuovo} intervento={cur} iniziale={nuovo ?? undefined} progetto={sel.progetto} tutti={interventi} advisor={advisor} finanza={ruolo.finanza} collegato={!!sync} adesso={adesso} scrive={ruolo.scrive} gestisce={ruolo.gestisce} elenchi={{ ...elenchi, ...sync?.elenchi }} onClose={chiudi} onSaved={() => { chiudi(); reload() }} />}
     </>
   )
 }

@@ -8,14 +8,15 @@ export interface EcoIntervento {
   margine: number | null; provvigione_advisor: number | null; piano_pagamenti: Rata[]; incassato_banca: number | null
 }
 export interface Intervento {
-  id: string; progetto_id: string; lead_id: string | null; paziente: string | null; telefono: string | null; email: string | null
+  id: string; progetto_id: string; lead_id: string | null; paziente: string | null; cognome: string | null; telefono: string | null; email: string | null
   sede: string; prestazione: string; chirurghi: string[]; advisor: string | null; inizio: string; fine: string
   stato: string; pagamento: string; spostamenti: number; note: string | null; motivo_annullamento: string | null; rif_origine: string | null
+  sync_stato: string | null; sync_errore: string | null
   eco: EcoIntervento | null
 }
 type Riga = Omit<Intervento, 'eco'> & { b2c_interventi_economia: EcoIntervento | EcoIntervento[] | null }
 
-const COLS = 'id,progetto_id,lead_id,paziente,telefono,email,sede,prestazione,chirurghi,advisor,inizio,fine,stato,pagamento,spostamenti,note,motivo_annullamento,rif_origine,b2c_interventi_economia(preventivo,costo_clinica,costo_protesi,costo_chirurgo,margine,provvigione_advisor,piano_pagamenti,incassato_banca)'
+const COLS = 'id,progetto_id,lead_id,paziente,cognome,telefono,email,sede,prestazione,chirurghi,advisor,inizio,fine,stato,pagamento,spostamenti,note,motivo_annullamento,rif_origine,sync_stato,sync_errore,b2c_interventi_economia(preventivo,costo_clinica,costo_protesi,costo_chirurgo,margine,provvigione_advisor,piano_pagamenti,incassato_banca)'
 
 export type Fase = 'eseguito' | 'futuro' | 'bozza' | 'annullato'
 export const FASI: [Fase, string][] = [['futuro', 'Futuri'], ['eseguito', 'Eseguiti'], ['bozza', 'Bozze'], ['annullato', 'Annullati']]
@@ -106,15 +107,16 @@ export function useInterventi(battito?: number) {
   return { interventi, loading: d.loading, err: d.err, reload }
 }
 
-export interface Sync { ultimo: string | null; errori: { rif: string; errore: string }[] }
-/** Stato dell'allineamento automatico con SurgyPro; null se il progetto non è collegato (allora il CRM è modificabile). */
+export interface Elenchi { sedi: string[]; prestazioni: string[]; chirurghi: string[]; advisor: string[] }
+export interface Sync { ultimo: string | null; errori: { rif: string; errore: string }[]; elenchi: Partial<Elenchi> }
+/** Stato della sincronizzazione nei due sensi con SurgyPro; null se il progetto non è collegato. */
 export function useSync(adesso: number): Sync | null {
   const [sel] = useState(readSel)
   const [sync, setSync] = useState<Sync | null>(null)
   useEffect(() => {
     if (!sel.progetto) return
     let live = true
-    void supabase.from('b2c_sync').select('ultimo,errori').eq('progetto_id', sel.progetto).maybeSingle().then(r => { if (live) setSync(r.data) })
+    void supabase.from('b2c_sync').select('ultimo,errori,elenchi').eq('progetto_id', sel.progetto).maybeSingle().then(r => { if (live) setSync(r.data) })
     return () => { live = false }
   }, [sel, adesso])
   return sync

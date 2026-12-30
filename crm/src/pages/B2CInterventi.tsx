@@ -49,10 +49,10 @@ export default function B2CInterventi() {
     <>
       <Head title="Interventi" sub="Elenco di tutte le prenotazioni di sala, con prezzo e margine.">
         <button className="btn ghost" onClick={esporta}>Esporta CSV</button>
-        {ruolo.scrive && !sync && <button className="btn" disabled={!sel.progetto} title={sel.progetto ? undefined : 'Scegliere un progetto dal contesto'} onClick={() => setOpen('nuovo')}>Nuova prenotazione</button>}
+        {ruolo.scrive && <button className="btn" disabled={!sel.progetto} title={sel.progetto ? undefined : 'Scegliere un progetto dal contesto'} onClick={() => setOpen('nuovo')}>Nuova prenotazione</button>}
       </Head>
       {err && <div className="banner">Errore: {err}</div>}
-      <StatoSync sync={sync} adesso={adesso} />
+      <StatoSync sync={sync} adesso={adesso} interventi={interventi} onOpen={setOpen} />
       <div className="kpis">
         <Kpi label="In programma" value={conta.futuro} /><Kpi label="Eseguiti" value={conta.eseguito} sub={daSaldare ? `${daSaldare} non ancora saldati` : 'tutti saldati'} />
         <Kpi label="Bozze" value={conta.bozza} /><Kpi label="Annullati" value={conta.annullato} />
@@ -82,7 +82,7 @@ export default function B2CInterventi() {
             {!lista.length && <tr><td colSpan={9} className="empty">{loading ? 'Caricamento…' : 'Nessun intervento corrisponde ai filtri.'}</td></tr>}
           </tbody>
         </table></div>
-      {(cur || open === 'nuovo') && <InterventoScheda key={open} intervento={cur} progetto={sel.progetto} tutti={interventi} advisor={advisor} finanza={ruolo.finanza} bloccato={!!sync} adesso={adesso} scrive={ruolo.scrive} gestisce={ruolo.gestisce} elenchi={elenchi} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); reload() }} />}
+      {(cur || open === 'nuovo') && <InterventoScheda key={open} intervento={cur} progetto={sel.progetto} tutti={interventi} advisor={advisor} finanza={ruolo.finanza} collegato={!!sync} adesso={adesso} scrive={ruolo.scrive} gestisce={ruolo.gestisce} elenchi={{ ...elenchi, ...sync?.elenchi }} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); reload() }} />}
     </>
   )
 }
