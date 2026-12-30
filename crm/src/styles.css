@@ -270,3 +270,10 @@ table input.stretto { width: 90px; }
 .scelta-pw { display: grid; gap: 8px; }
 .ctxmenu .scelta-pw span { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .ctxmenu .scelta-pw input { width: 100%; }
+/* campagne Meta */
+.camp-passi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.camp-passi .card { display: grid; gap: 8px; align-content: start; } .camp-passi h2, .camp-passi p { margin: 0; }
+.camp-lista { margin: 6px 0; padding-left: 20px; } .camp-lista li { margin-bottom: 4px; }
+.camp-testo { white-space: pre-wrap; }
+.camp-ann.scartata { opacity: .55; } .camp-ann.approvata { border-color: var(--good, #2e9e6b); }
+label.f > textarea, .firma-form textarea { width: 100%; }

@@ -128,7 +128,7 @@ export default function B2CPreventivoForm() {
       <Head title={id ? 'Modifica preventivo' : 'Nuovo preventivo'} sub="Prezzi, sconti e margini sono calcolati dal database: il riepilogo a destra si aggiorna a ogni modifica.">
         <Link className="btn ghost" to="/preventivi">Torna all'elenco</Link>
       </Head>
-      {err && <div className="banner" role="alert">{err}</div>}
+      {err && !pronto && <div className="banner" role="alert">{err}</div>}
       {!pronto ? <div className="card empty">Caricamento…</div> : (
         <div className="grid g23" data-testid="prev-form">
           <div>
@@ -204,6 +204,7 @@ export default function B2CPreventivoForm() {
                 )}
               </>
             )}
+            {err && <div className="banner" role="alert" data-testid="prev-errore" style={{ marginTop: 14, marginBottom: 0 }}>{err}</div>}
             <button className="btn" style={{ width: '100%', marginTop: 14 }} disabled={salvo || !riepilogo} onClick={() => void salva()}>{salvo ? 'Salvataggio…' : riepilogo?.approvazione ? 'Salva e manda in approvazione' : 'Salva bozza'}</button>
           </aside>
         </div>

@@ -25,6 +25,8 @@ import B2CEconomiaInterventi from './pages/B2CEconomiaInterventi'
 import B2CInterventi from './pages/B2CInterventi'
 import B2CObiettivi from './pages/B2CObiettivi'
 import Firma from './pages/Firma'
+import B2CCampagna from './pages/B2CCampagna'
+import B2CCampagne from './pages/B2CCampagne'
 import B2CPreventivi from './pages/B2CPreventivi'
 import B2CPreventiviImpostazioni from './pages/B2CPreventiviImpostazioni'
 import B2CPreventivoForm from './pages/B2CPreventivoForm'
@@ -132,6 +134,7 @@ export default function App() {
               </>
             )}
             <div className="navsec">Sistema</div>
+            {ruolo.gestisce && <NavLink to="/campagne">Campagne Meta</NavLink>}
             {ruolo.gestisce && <NavLink to="/automatismi">Automatismi</NavLink>}
             <NavLink to="/template">Template</NavLink>
             <NavLink to="/prodotti">Prodotti</NavLink>
@@ -162,6 +165,8 @@ export default function App() {
             <Route path="/home" element={<B2CHome />} />
             <Route path="/chat" element={<B2CChat />} />
             <Route path="/obiettivi" element={<B2CObiettivi />} />
+            {ruolo.gestisce && <Route path="/campagne" element={<B2CCampagne />} />}
+            {ruolo.gestisce && <Route path="/campagne/:id" element={<B2CCampagna />} />}
             <Route path="/preventivi" element={<B2CPreventivi />} />
             <Route path="/preventivi/nuovo" element={<B2CPreventivoForm />} />
             {ruolo.gestisce && <Route path="/preventivi/impostazioni" element={<B2CPreventiviImpostazioni />} />}
